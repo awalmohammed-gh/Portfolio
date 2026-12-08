@@ -29,7 +29,6 @@ const getServerScrolled = () => false;
 /** Full-width sticky public navigation, the same size on every page; its bottom border appears on scroll. */
 export default function Navbar({ siteName, logo }: { siteName: string; logo?: ImageAsset }) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
   const scrolled = useSyncExternalStore(subscribeToScroll, getScrolled, getServerScrolled);
   const pageLinks = navLinks.filter((link) => link.href !== "/contact");
 
@@ -42,11 +41,6 @@ export default function Navbar({ siteName, logo }: { siteName: string; logo?: Im
       >
         <Link href="/" className="flex min-w-0 flex-col items-start justify-center gap-0.5 justify-self-start rounded-lg" aria-label={`${siteName}, home`}>
           <Logo name={siteName} image={logo} className="max-w-full truncate object-contain" />
-          {isHome && (
-            <span className="hidden text-[0.6rem] font-medium tracking-[0.2em] text-subtle uppercase lg:block">
-              Software developer
-            </span>
-          )}
         </Link>
 
         <ul className="hidden items-center gap-0.5 rounded-full border border-line bg-surface-2/60 p-1 md:flex">
