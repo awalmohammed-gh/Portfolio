@@ -1,8 +1,9 @@
-import { LuMail, LuMessageSquare, LuPhone } from "react-icons/lu";
+import { LuMail, LuPhone } from "react-icons/lu";
 import ContactForm from "@/components/contact/ContactForm";
+import CopyButton from "@/components/contact/CopyButton";
+import styles from "@/components/contact/contact.module.css";
 import Container from "@/components/ui/Container";
 import Icon from "@/components/ui/Icon";
-import PageHeader from "@/components/ui/PageHeader";
 import { getContent, getServices, getSiteSettings } from "@/lib/data/public";
 import { telHref } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
@@ -12,9 +13,6 @@ export async function generateMetadata() {
   return pageMetadata("/contact", copy.seo);
 }
 
-const card = "reveal rounded-3xl border border-line bg-surface p-6 shadow-card";
-const iconTile = "grid size-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent";
-
 export default async function ContactPage() {
   const [copy, settings, services] = await Promise.all([
     getContent("contact"),
@@ -22,78 +20,90 @@ export default async function ContactPage() {
     getServices(),
   ]);
   const showForm = settings.contactFormEnabled && Boolean(settings.email);
+  const { header, note } = copy;
+  const hasPanel = Boolean(settings.email) || settings.phones.length > 0 || Boolean(note.title || note.text);
 
   return (
-    <>
-      <PageHeader
-        eyebrow={copy.header.eyebrow}
-        title={
-          <>
-            {copy.header.title.lead} <span className="text-gradient">{copy.header.title.highlight}</span>
-          </>
-        }
-        description={copy.header.description}
-      />
+    <section aria-labelledby="contact-heading" className="relative isolate overflow-hidden pb-16 sm:pb-24">
+      <div aria-hidden="true" className={styles.backdrop} />
+      <Container>
+        <header className="max-w-4xl pt-12 pb-12 sm:pt-16 sm:pb-14 lg:pt-20">
+          {header.eyebrow && (
+            <p className={styles.eyebrow}>
+              <span aria-hidden="true" className={styles.pulse} />
+              {header.eyebrow}
+            </p>
+          )}
+          <h1
+            id="contact-heading"
+            className="mt-6 text-[clamp(2.75rem,7vw,6rem)] leading-[0.98] font-bold tracking-[-0.05em] text-balance text-fg"
+          >
+            {header.title.lead}
+            {header.title.lead && header.title.highlight ? " " : ""}
+            {header.title.highlight && <span className="text-gradient">{header.title.highlight}</span>}
+          </h1>
+          {header.description && (
+            <p className="mt-6 max-w-[56ch] text-base leading-relaxed text-pretty text-muted sm:text-lg">{header.description}</p>
+          )}
+        </header>
 
-      <section aria-label="Contact details and form" className="pb-16 sm:pb-24">
-        <Container className="grid items-start gap-6 lg:grid-cols-12">
-          <div className={`space-y-4 ${showForm ? "lg:col-span-5" : "lg:col-span-7"}`}>
-            {settings.email && (
-              <a href={`mailto:${settings.email}`} className={`${card} group flex items-center gap-4 transition hover:border-line-strong`}>
-                <span className={iconTile}>
-                  <LuMail aria-hidden="true" className="size-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm text-muted">Email</span>
-                  <span className="block font-medium break-all text-fg group-hover:text-accent">
-                    {settings.email}
-                  </span>
-                </span>
-              </a>
-            )}
-
-            {settings.phones.length > 0 && (
-              <div className={`${card} flex items-start gap-4`}>
-                <span className={iconTile}>
-                  <LuPhone aria-hidden="true" className="size-5" />
-                </span>
-                <div>
-                  <p className="text-sm text-muted">Phone</p>
-                  <ul className="mt-0.5 space-y-1">
-                    {settings.phones.map((phone) => (
-                      <li key={phone.number}>
-                        <a href={telHref(phone.number)} className="font-medium text-fg hover:text-accent">
-                          {phone.display}
+        <div className={`grid items-start gap-6 lg:gap-8 ${showForm ? "lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]" : "max-w-2xl"}`}>
+          <div className="space-y-5 lg:sticky lg:top-28">
+            {hasPanel && (
+              <div className={`${styles.frame} reveal`}>
+                <div className={styles.panel}>
+                  {settings.email && (
+                    <div className={styles.channel}>
+                      <span className={styles.channelIcon}>
+                        <LuMail aria-hidden="true" className="size-5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className={styles.channelLabel}>Email</span>
+                        <a href={`mailto:${settings.email}`} className={styles.channelValue}>
+                          {settings.email}
                         </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            )}
+                      </span>
+                      <CopyButton value={settings.email} label="Copy email address" />
+                    </div>
+                  )}
 
-            {(copy.note.title || copy.note.text) && (
-              <div className={`${card} flex items-start gap-4`}>
-                <span className={iconTile}>
-                  <LuMessageSquare aria-hidden="true" className="size-5" />
-                </span>
-                <div>
-                  <p className="font-medium text-fg">{copy.note.title}</p>
-                  <p className="mt-1 text-[0.95rem] leading-7 text-muted">{copy.note.text}</p>
+                  {settings.phones.length > 0 && (
+                    <div className={styles.channel}>
+                      <span className={styles.channelIcon}>
+                        <LuPhone aria-hidden="true" className="size-5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className={styles.channelLabel}>{settings.phones.length > 1 ? "Phone numbers" : "Phone"}</span>
+                        <span className="mt-0.5 flex flex-wrap gap-x-4">
+                          {settings.phones.map((phone) => (
+                            <a key={phone.number} href={telHref(phone.number)} className={styles.channelValue}>
+                              {phone.display}
+                            </a>
+                          ))}
+                        </span>
+                      </span>
+                      <span />
+                    </div>
+                  )}
+
+                  {(note.title || note.text) && (
+                    <div className={styles.note}>
+                      <span aria-hidden="true" className={styles.quote}>
+                        &ldquo;
+                      </span>
+                      {note.title && <p className="pr-10 text-base font-bold tracking-[-0.01em] text-fg">{note.title}</p>}
+                      {note.text && <p className="mt-2 text-sm leading-relaxed text-muted">{note.text}</p>}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
 
             {settings.socialLinks.length > 0 && (
-              <ul className="flex flex-wrap gap-2">
+              <ul className="flex flex-wrap gap-2" aria-label="Social profiles">
                 {settings.socialLinks.map(({ label, url, icon }) => (
                   <li key={url}>
-                    <a
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm text-fg transition hover:border-line-strong"
-                    >
+                    <a href={url} target="_blank" rel="noopener noreferrer" className={styles.social}>
                       <Icon name={icon} aria-hidden="true" />
                       {label}
                       <span className="sr-only"> (opens in a new tab)</span>
@@ -105,16 +115,14 @@ export default async function ContactPage() {
           </div>
 
           {showForm && (
-            <div className="lg:col-span-7">
-              <ContactForm
-                email={settings.email}
-                serviceTitles={services.map((service) => service.title)}
-                copy={copy.form}
-              />
-            </div>
+            <ContactForm
+              email={settings.email}
+              serviceTitles={services.map((service) => service.title)}
+              copy={copy.form}
+            />
           )}
-        </Container>
-      </section>
-    </>
+        </div>
+      </Container>
+    </section>
   );
 }

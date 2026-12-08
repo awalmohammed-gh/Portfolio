@@ -1,10 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { LuSend } from "react-icons/lu";
-
-const fieldClass =
-  "mt-2 block w-full rounded-xl border border-line-strong bg-surface px-4 py-3 text-base text-fg transition outline-none placeholder:text-subtle focus:border-accent focus:ring-4 focus:ring-accent/20";
+import { LuCircleCheck, LuMail, LuSend } from "react-icons/lu";
+import styles from "./contact.module.css";
 
 /**
  * Frontend-only contact form: it composes an email in the visitor's mail app
@@ -18,6 +16,8 @@ type FormCopy = {
   successMessage: string;
 };
 
+const messageLimit = 5000;
+
 export default function ContactForm({
   email: recipient,
   serviceTitles,
@@ -28,6 +28,7 @@ export default function ContactForm({
   copy: FormCopy;
 }) {
   const [opened, setOpened] = useState(false);
+  const [messageLength, setMessageLength] = useState(0);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,84 +52,103 @@ export default function ContactForm({
     setOpened(true);
   }
 
-  return (
-    <form
-      onSubmit={handleSubmit}
-      aria-labelledby="contact-form-title"
-      className="reveal rounded-4xl border border-line bg-surface p-6 shadow-card sm:p-9"
-    >
-      <h2 id="contact-form-title" className="text-2xl font-semibold tracking-tight text-fg">
-        {copy.title}
-      </h2>
-      <p className="mt-2 text-[0.95rem] leading-7 text-muted">
-        {copy.description}
-      </p>
+  const services = [...serviceTitles, "Something else"];
 
-      <div className="mt-8 grid gap-5 sm:grid-cols-2">
-        <label className="block text-sm font-medium text-fg">
-          Your name
-          <input
-            name="name"
-            required
-            autoComplete="name"
-            maxLength={120}
-            className={fieldClass}
-            placeholder="Your full name"
-          />
-        </label>
-        <label className="block text-sm font-medium text-fg">
-          Email address
-          <input
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            maxLength={254}
-            className={fieldClass}
-            placeholder="you@example.com"
-          />
-        </label>
+  return (
+    <form onSubmit={handleSubmit} aria-labelledby="contact-form-title" className={`${styles.form} reveal`}>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 id="contact-form-title" className="text-2xl leading-tight font-bold tracking-[-0.03em] text-fg sm:text-3xl">
+            {copy.title}
+          </h2>
+          {copy.description && <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{copy.description}</p>}
+        </div>
+        <span aria-hidden="true" className="hidden size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent sm:grid">
+          <LuMail className="size-5" />
+        </span>
       </div>
 
-      <label className="mt-5 block text-sm font-medium text-fg">
-        Service <span className="font-normal text-muted">(optional)</span>
-        <select name="service" defaultValue="" className={fieldClass}>
-          <option value="">Select a service</option>
-          {serviceTitles.map((title) => (
-            <option key={title} value={title}>
-              {title}
-            </option>
+      <fieldset className={`${styles.fieldset} mt-8`}>
+        <legend className={styles.legend}>
+          <span className={styles.legendNumber} aria-hidden="true">01</span>
+          About you
+        </legend>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <label className={styles.label}>
+            Your name
+            <input name="name" required autoComplete="name" maxLength={120} className={styles.field} placeholder="Your full name" />
+          </label>
+          <label className={styles.label}>
+            Email address
+            <input
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              maxLength={254}
+              className={styles.field}
+              placeholder="you@example.com"
+            />
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset className={styles.fieldset}>
+        <legend className={styles.legend}>
+          <span className={styles.legendNumber} aria-hidden="true">02</span>
+          What do you need?
+          <span className="font-normal text-subtle">(optional)</span>
+        </legend>
+        <div className={styles.chips}>
+          {services.map((title) => (
+            <label key={title} className={styles.chip}>
+              <input type="radio" name="service" value={title} />
+              <span>{title}</span>
+            </label>
           ))}
-          <option value="Something else">Something else</option>
-        </select>
-      </label>
+        </div>
+      </fieldset>
 
-      <label className="mt-5 block text-sm font-medium text-fg">
-        Message
-        <textarea
-          name="message"
-          required
-          rows={6}
-          maxLength={5000}
-          className={`${fieldClass} resize-y leading-7`}
-          placeholder="Tell me about your project, goals, and timeline."
-        />
-      </label>
+      <fieldset className={styles.fieldset}>
+        <legend className={styles.legend}>
+          <span className={styles.legendNumber} aria-hidden="true">03</span>
+          Your message
+        </legend>
+        <label className={`${styles.label} mt-5`}>
+          <span className="flex items-center justify-between gap-3">
+            Project details
+            <span className={styles.counter} aria-hidden="true">
+              {messageLength.toLocaleString()} / {messageLimit.toLocaleString()}
+            </span>
+          </span>
+          <textarea
+            name="message"
+            required
+            rows={6}
+            maxLength={messageLimit}
+            onChange={(event) => setMessageLength(event.target.value.length)}
+            className={styles.field}
+            placeholder="Tell me about your project, goals, and timeline."
+          />
+        </label>
+      </fieldset>
 
-      <button
-        type="submit"
-        className="group mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 text-[0.95rem] font-medium text-accent-fg shadow-[0_8px_24px_-10px] shadow-accent/60 transition hover:bg-accent-hover sm:w-auto"
-      >
-        {copy.submitLabel || "Send message"}
-        <LuSend
-          aria-hidden="true"
-          className="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-        />
-      </button>
+      <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <button type="submit" className={styles.submit}>
+          {copy.submitLabel || "Send message"}
+          <LuSend aria-hidden="true" className="size-4" />
+        </button>
+        {!opened && copy.hint && <p className="text-sm leading-relaxed text-muted">{copy.hint}</p>}
+      </div>
 
-      <p className="mt-4 text-sm leading-6 text-muted" aria-live="polite">
-        {opened ? copy.successMessage.replaceAll("{email}", recipient) : copy.hint}
-      </p>
+      <div aria-live="polite">
+        {opened && (
+          <p className={`${styles.success} mt-5 text-sm leading-relaxed`}>
+            <LuCircleCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />
+            {copy.successMessage.replaceAll("{email}", recipient)}
+          </p>
+        )}
+      </div>
     </form>
   );
 }
