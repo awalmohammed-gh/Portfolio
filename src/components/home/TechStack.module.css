@@ -138,29 +138,6 @@
   }
 }
 
-.motionButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-height: 2.75rem;
-  margin-inline-start: auto;
-  padding-inline: 0.5rem;
-  border-radius: 0.5rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-
-.motionButton:hover {
-  color: var(--accent);
-}
-
-.motionButton svg {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-
 .stage[data-animating="true"] .rail::after {
   animation: traceSignal var(--cycle) linear infinite;
 }

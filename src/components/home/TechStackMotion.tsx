@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { LuPause, LuPlay } from "react-icons/lu";
 import styles from "./TechStack.module.css";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
@@ -16,12 +15,12 @@ function getReducedMotion() {
   return window.matchMedia(motionQuery).matches;
 }
 
+/** Runs the tech board animation while it is on screen, unless the visitor prefers reduced motion. */
 export default function TechStackMotion({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
-  const [motionOverride, setMotionOverride] = useState<boolean | null>(null);
   const reducedMotion = useSyncExternalStore(subscribeToMotion, getReducedMotion, () => true);
-  const playing = motionOverride ?? !reducedMotion;
+  const playing = !reducedMotion;
 
   useEffect(() => {
     const element = ref.current;
@@ -37,14 +36,6 @@ export default function TechStackMotion({ children }: { children: ReactNode }) {
   return (
     <div ref={ref} className={styles.stage} data-animating={inView && playing}>
       {children}
-      <button
-        type="button"
-        className={styles.motionButton}
-        onClick={() => setMotionOverride(!playing)}
-      >
-        {playing ? <LuPause aria-hidden="true" /> : <LuPlay aria-hidden="true" />}
-        {playing ? "Pause animation" : "Play animation"}
-      </button>
     </div>
   );
 }
