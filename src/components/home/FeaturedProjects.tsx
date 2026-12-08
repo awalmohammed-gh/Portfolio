@@ -1,12 +1,13 @@
 import { LuArrowRight } from "react-icons/lu";
-import ProjectCard from "@/components/projects/ProjectCard";
+import ProjectIndexCard from "@/components/projects/ProjectIndexCard";
+import projectStyles from "@/components/projects/projects.module.css";
 import ButtonLink from "@/components/ui/ButtonLink";
 import Container from "@/components/ui/Container";
-import SectionHeading from "@/components/ui/SectionHeading";
 import { getContent, getPublishedProjects } from "@/lib/data/public";
 import { fill } from "@/lib/format";
+import HomeSectionHeader from "./HomeSectionHeader";
 
-/** The landing page shows at most this many projects, one row on desktop. */
+/** The landing page shows at most this many projects: one spotlight, then a pair. */
 const LANDING_PROJECT_COUNT = 3;
 
 export default async function FeaturedProjects() {
@@ -21,29 +22,32 @@ export default async function FeaturedProjects() {
   if (featuredProjects.length === 0) return null;
 
   return (
-    <section aria-labelledby="featured-projects" className="pt-12 sm:pt-16">
+    <section aria-labelledby="featured-projects" className="border-t border-line py-16 sm:py-24">
       <Container>
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 md:flex-nowrap md:items-center">
-          <SectionHeading
-            id="featured-projects"
-            compact
-            title={copy.title}
-            description={copy.description}
-          />
-          <ButtonLink href="/projects" variant="secondary" size="sm" className="reveal">
-            {fill(copy.buttonLabel || "All projects", { count: projects.length })}
-            <LuArrowRight
-              aria-hidden="true"
-              className="size-4 transition group-hover/button:translate-x-0.5"
-            />
-          </ButtonLink>
-        </div>
+        <HomeSectionHeader
+          id="featured-projects"
+          index="01"
+          label={copy.eyebrow && copy.eyebrow !== copy.title ? copy.eyebrow : "Work"}
+          title={copy.title || "Selected work"}
+          description={copy.description}
+          action={
+            <ButtonLink href="/projects" variant="secondary">
+              {fill(copy.buttonLabel || "All projects", { count: projects.length })}
+              <LuArrowRight aria-hidden="true" className="size-4 transition group-hover/button:translate-x-0.5" />
+            </ButtonLink>
+          }
+        />
 
-        <div className="reveal-stagger mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {featuredProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+        <ul className={`${projectStyles.grid} mt-12`}>
+          {featuredProjects.map((project, index) => (
+            <li
+              key={project.id}
+              className={`reveal min-w-0 ${index === 0 || (index === featuredProjects.length - 1 && index % 2 === 1) ? projectStyles.wide : ""}`}
+            >
+              <ProjectIndexCard project={project} number={index + 1} headingLevel="h3" />
+            </li>
           ))}
-        </div>
+        </ul>
       </Container>
     </section>
   );

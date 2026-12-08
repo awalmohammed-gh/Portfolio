@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LuArrowRight, LuFolder, LuGraduationCap, LuLayers3 } from "react-icons/lu";
+import { LuArrowRight, LuArrowUpRight, LuFolder, LuGraduationCap, LuLayers3 } from "react-icons/lu";
 import ButtonLink from "@/components/ui/ButtonLink";
 import { getContent, getEducation, getPublishedProjects, getSkillGroups } from "@/lib/data/public";
 import styles from "./Hero.module.css";
@@ -26,17 +26,19 @@ export default async function Hero() {
 
   return (
     <section aria-labelledby="hero-heading" className={styles.hero}>
+      <div aria-hidden="true" className={styles.backdrop} />
       <div className={styles.heroGrid}>
         <div className={styles.copy}>
           {hero.badge && (
             <p className={styles.badge}>
+              <span aria-hidden="true" className={styles.pulse} />
               {hero.badge}
             </p>
           )}
 
           <h1 id="hero-heading" className={styles.heading}>
             {hero.heading.lead}{" "}
-            <span className={styles.highlight}>{hero.heading.highlight}</span>
+            <span className={`${styles.highlight} text-gradient`}>{hero.heading.highlight}</span>
           </h1>
 
           {hero.intro && (
@@ -61,7 +63,16 @@ export default async function Hero() {
           </div>
         </div>
 
-        <div className={styles.illustration} data-hero-illustration aria-hidden="true">
+        <div className={`${styles.illustration} ${styles.stage}`} data-hero-illustration aria-hidden="true">
+          <span className={styles.orbit} />
+          <span className={styles.orbit} />
+          <span className={`${styles.chip} ${styles.chipBuild}`}>
+            <span className={styles.dot} />
+            build <i>passed</i>
+          </span>
+          <span className={`${styles.chip} ${styles.chipRequest}`}>
+            <b>GET</b> /api/projects <i>200</i>
+          </span>
           <Image
             src="/images/hero-software-illustration.webp"
             alt=""
@@ -93,6 +104,7 @@ export default async function Hero() {
               <strong>{String(projects.length).padStart(2, "0")} projects</strong>
               <span>{hero.projectsCardCaption || "Portfolio projects"}</span>
             </span>
+            <LuArrowUpRight aria-hidden="true" className={`${styles.detailArrow} size-4`} />
           </Link>
         </li>
         {qualification && (
@@ -103,6 +115,7 @@ export default async function Hero() {
                 <strong>{qualification.qualification.title}</strong>
                 <span>{qualification.institution}</span>
               </span>
+              <LuArrowUpRight aria-hidden="true" className={`${styles.detailArrow} size-4`} />
             </Link>
           </li>
         )}
