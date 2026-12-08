@@ -4,6 +4,18 @@ import { LuArrowUpRight, LuMail } from "react-icons/lu";
 import { getContent, getSiteSettings } from "@/lib/data/public";
 import Container from "./Container";
 
+/**
+ * Layered glows over an indigo-to-violet base. Each colour fades out on its
+ * own instead of blending straight into the next, which keeps the edges from
+ * turning muddy.
+ */
+const background = [
+  "radial-gradient(85% 140% at 100% 0%, rgb(236 72 153 / 0.5) 0%, transparent 58%)",
+  "radial-gradient(65% 120% at 92% 112%, rgb(56 189 248 / 0.42) 0%, transparent 62%)",
+  "radial-gradient(75% 140% at 0% 100%, rgb(49 46 129 / 0.85) 0%, transparent 62%)",
+  "linear-gradient(120deg, #4338ca 0%, #5b34e6 42%, #7c3aed 76%, #9333ea 100%)",
+].join(", ");
+
 /** Closing call to action. Pages can override the title/description; defaults come from Page Content. */
 export default async function CallToAction({
   title,
@@ -20,17 +32,16 @@ export default async function CallToAction({
   const body = description ?? cta.description;
 
   return (
-    <section className={compact ? "py-7 sm:py-9" : "py-16 sm:py-24"} aria-labelledby="cta-title">
+    <section className={compact ? "py-12 sm:py-16" : "py-16 sm:py-24"} aria-labelledby="cta-title">
       <Container>
-        <div className={`reveal relative overflow-hidden px-6 text-white sm:px-12 lg:px-16 ${compact
-          ? "rounded-3xl bg-[linear-gradient(120deg,#4830d5_0%,#6531dc_54%,#09728e_100%)] py-7 sm:py-8"
-          : "rounded-4xl bg-[linear-gradient(120deg,#4338ca_0%,#6d28d9_55%,#0e7490_100%)] py-14 sm:py-16"}`}>
+        <div
+          style={{ background }}
+          className={`reveal relative overflow-hidden px-6 text-white shadow-[0_30px_70px_-35px_rgb(91_52_230/0.65)] ring-1 ring-white/15 ring-inset sm:px-12 lg:px-16 ${compact
+            ? "rounded-3xl py-10 sm:py-14"
+            : "rounded-4xl py-14 sm:py-16"}`}
+        >
           <div
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.14)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_left,black,transparent_70%)]"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-white/15 blur-3xl"
             aria-hidden="true"
           />
           <div className={`relative grid ${compact
