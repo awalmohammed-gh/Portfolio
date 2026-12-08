@@ -12,8 +12,6 @@ export default async function PortfolioShell({ children }: { children: ReactNode
 
   return (
     <div data-public-shell className={`${styles.shell} flex min-h-full flex-1 flex-col pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-0`}>
-      <div data-page-backdrop="glow" aria-hidden="true" className={`${styles.backdrop} bg-glow`} />
-      <div data-page-backdrop="pattern" aria-hidden="true" className={`${styles.backdrop} bg-dots`} />
       <a
         href="#main"
         className="fixed top-3 left-3 z-100 -translate-y-24 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-fg transition focus:translate-y-0"

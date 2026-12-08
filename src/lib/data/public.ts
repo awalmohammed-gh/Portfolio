@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { connectToDatabase } from "@/lib/db";
+import { connectToDatabase, DatabaseUnavailableError } from "@/lib/db";
 import { tags } from "@/lib/cache-tags";
 import {
   contentSchemas,
@@ -123,7 +123,7 @@ export async function getExperience(): Promise<Experience[]> {
   return docs.map(toExperience);
 }
 
-export async function getSiteSettings(): Promise<SettingsWithMeta> {
+async function loadSiteSettings(): Promise<SettingsWithMeta> {
   "use cache";
   cacheTag(tags.settings);
   cacheLife("max");
@@ -131,6 +131,26 @@ export async function getSiteSettings(): Promise<SettingsWithMeta> {
   await connectToDatabase();
   const doc = await SiteSettingsModel.findOne({ key: "site" }).lean<Lean<SiteSettingsDoc>>();
   return toSettings(doc);
+}
+
+/**
+ * Site settings feed the root layout's metadata and shell, so a database outage
+ * here would take down every page. Fall back to schema defaults instead.
+ * The fallback lives outside the cached function so defaults are never cached:
+ * once the database is reachable again, the next request loads real settings.
+ */
+export async function getSiteSettings(): Promise<SettingsWithMeta> {
+  try {
+    return await loadSiteSettings();
+  } catch (error) {
+    // Match by name as well: errors crossing the "use cache" boundary may lose their class.
+    const unavailable =
+      error instanceof DatabaseUnavailableError ||
+      (error instanceof Error && error.name === "DatabaseUnavailableError");
+    if (!unavailable) throw error;
+    console.warn("[getSiteSettings] Database unavailable; using default settings.");
+    return toSettings(null);
+  }
 }
 
 export async function getAllContent(): Promise<SiteContentMap> {

@@ -1,8 +1,7 @@
-import FeaturedProjectCard from "@/components/projects/FeaturedProjectCard";
+import ProjectCatalog from "@/components/projects/ProjectCatalog";
+import ProjectIndexCard from "@/components/projects/ProjectIndexCard";
 import CallToAction from "@/components/ui/CallToAction";
 import Container from "@/components/ui/Container";
-import Icon from "@/components/ui/Icon";
-import PageHeader from "@/components/ui/PageHeader";
 import { getContent, getPublishedProjects } from "@/lib/data/public";
 import { fill } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
@@ -14,52 +13,36 @@ export async function generateMetadata() {
 
 export default async function ProjectsPage() {
   const [projects, copy] = await Promise.all([getPublishedProjects(), getContent("projects")]);
-  const orderedProjects = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
+  const orderedProjects = [...projects.filter((project) => project.featured), ...projects.filter((project) => !project.featured)];
+  const { eyebrow, title, description } = copy.header;
+  const heading = title.lead || (title.highlight ? "" : "Projects");
+  const showEyebrow = eyebrow && eyebrow.toLowerCase() !== heading.toLowerCase();
 
   return (
     <>
-      <PageHeader
-        eyebrow={copy.header.eyebrow}
-        title={
-          <>
-            {copy.header.title.lead} <span className="text-gradient">{copy.header.title.highlight}</span>
-          </>
-        }
-        description={fill(copy.header.description, { count: projects.length })}
-      >
-        {orderedProjects.length > 0 && (
-          <nav aria-label="Jump to a project">
-            <ul className="flex flex-wrap gap-2">
-              {orderedProjects.map(({ slug, title, icon }) => (
-                <li key={slug}>
-                  <a
-                    href={`#${slug}`}
-                    className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-sm text-fg shadow-card transition hover:border-line-strong"
-                  >
-                    <Icon name={icon} aria-hidden="true" className="size-3.5 text-accent" />
-                    {title.replace(/ (System|Platform)$/, "")}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-      </PageHeader>
+      <Container className="pt-9 sm:pt-12">
+        <header className="mb-6 sm:mb-7">
+          {showEyebrow && <p className="mb-2 text-xs font-bold tracking-widest text-accent uppercase">{eyebrow}</p>}
+          <h1 id="projects-heading" className="text-4xl leading-tight font-extrabold tracking-[-0.06em] text-balance text-fg sm:text-[3.5rem]">
+            {heading}{heading && title.highlight ? " " : ""}
+            {title.highlight && <span className="text-accent">{title.highlight}</span>}
+          </h1>
+          {description && (
+            <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-pretty text-muted sm:text-base">
+              {fill(description, { count: projects.length })}
+            </p>
+          )}
+        </header>
+        <ProjectCatalog items={orderedProjects.map((project) => ({
+          id: project.id,
+          status: project.status,
+          hasDemo: Boolean(project.liveUrl),
+          searchText: [project.title, project.category, project.summary, ...project.technologies].join(" "),
+          card: <ProjectIndexCard project={project} />,
+        }))} />
+      </Container>
 
-      <section aria-label="All projects" className="pb-8">
-        <Container className="space-y-6">
-          {orderedProjects.map((project, index) => (
-            <FeaturedProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              reverse={index % 2 === 1}
-            />
-          ))}
-        </Container>
-      </section>
-
-      <CallToAction title={copy.cta.title || undefined} description={copy.cta.description || undefined} />
+      <CallToAction compact singleAction title={copy.cta.title || undefined} description="" />
     </>
   );
 }

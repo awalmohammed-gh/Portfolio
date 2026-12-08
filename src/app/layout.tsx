@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getSiteSettings } from "@/lib/data/public";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
+import InlineScript from "@/components/InlineScript";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -88,7 +89,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Mohammed Awal" />
         <meta name="application-name" content="Mohammed Awal" />
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <InlineScript html={themeScript} />
       </head>
       {/* Browser extensions (e.g. Grammarly) add attributes to <body> before React hydrates. */}
       <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>

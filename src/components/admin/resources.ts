@@ -187,7 +187,7 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     key: "skills",
     singular: "Skill",
     plural: "Skills",
-    description: "Technologies shown in the skills section, hero, marquee and “What I build”.",
+    description: "Technologies shown in the skills section, hero, homepage technologies and “What I build”.",
     apiPath: "/api/skills",
     adminPath: "/admin/skills",
     titleKey: "name",

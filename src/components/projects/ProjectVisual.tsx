@@ -20,22 +20,24 @@ const tints: Record<ProjectTint, string> = {
 export default function ProjectVisual({
   project,
   sizes,
+  compact = false,
 }: {
   project: Project;
   sizes: string;
+  compact?: boolean;
 }) {
   const tint = tints[project.tint] ?? tints.indigo;
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br ${tint} to-transparent bg-surface-2 px-5 pt-5 sm:px-7 sm:pt-7`}
+      className={`relative overflow-hidden border border-line bg-gradient-to-br ${tint} to-transparent bg-surface-2 ${compact ? "rounded-xl px-3 pt-3 sm:px-5" : "rounded-2xl px-5 pt-5 sm:px-7 sm:pt-7"}`}
     >
       <div
         className="bg-dots pointer-events-none absolute inset-0 [mask-image:none] opacity-60"
         aria-hidden="true"
       />
-      <div className="relative overflow-hidden rounded-t-xl border border-b-0 border-line bg-surface shadow-card transition duration-500 group-hover:-translate-y-1.5">
-        <div className="flex h-6 items-center gap-1.5 border-b border-line px-3" aria-hidden="true">
+      <div className={`relative overflow-hidden border border-b-0 border-line bg-surface shadow-card transition duration-500 group-hover:-translate-y-1.5 ${compact ? "rounded-t-lg" : "rounded-t-xl"}`}>
+        <div className={`flex items-center gap-1.5 border-b border-line px-3 ${compact ? "h-5" : "h-6"}`} aria-hidden="true">
           <span className="size-2 rounded-full bg-[#ff5f57]" />
           <span className="size-2 rounded-full bg-[#febc2e]" />
           <span className="size-2 rounded-full bg-[#28c840]" />

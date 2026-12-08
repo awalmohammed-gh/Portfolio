@@ -3,42 +3,41 @@ import { LuArrowRight, LuCheck } from "react-icons/lu";
 import Icon from "@/components/ui/Icon";
 import type { Service } from "@/types/content";
 
-export default function ServiceCard({ service, index }: { service: Service; index: number }) {
+export default function ServiceCard({ service }: { service: Service }) {
   const { title, description, icon, includes } = service;
 
   return (
-    <article className="group reveal relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface p-7 shadow-card transition hover:-translate-y-1 hover:border-line-strong">
-      <div
-        className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-accent/0 blur-2xl transition group-hover:bg-accent/15"
-        aria-hidden="true"
-      />
-      <div className="relative flex items-center justify-between">
-        <span className="grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent transition group-hover:bg-accent group-hover:text-accent-fg">
+    <article className="group flex h-full min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 shadow-card transition hover:border-line-strong sm:p-6">
+      <div className="flex items-center gap-3">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
           <Icon name={icon} aria-hidden="true" className="size-5" />
         </span>
-        <span className="font-mono text-sm text-subtle">{String(index + 1).padStart(2, "0")}</span>
+        <h3 className="min-w-0 text-lg leading-tight font-bold tracking-tight text-fg [overflow-wrap:anywhere] sm:text-xl">{title}</h3>
       </div>
 
-      <h3 className="relative mt-6 text-xl font-semibold tracking-tight text-fg">{title}</h3>
-      <p className="relative mt-3 text-[0.95rem] leading-7 text-muted">{description}</p>
+      {description && <p className="mt-3 text-sm leading-relaxed text-muted sm:text-[0.95rem]">{description}</p>}
 
-      <ul className="relative mt-6 space-y-2.5 border-t border-line pt-5">
-        {includes.map((item) => (
-          <li key={item} className="flex items-start gap-2.5 text-[0.95rem] text-fg">
-            <LuCheck aria-hidden="true" className="mt-1 size-4 shrink-0 text-accent" />
-            {item}
-          </li>
-        ))}
-      </ul>
+      {includes.length > 0 && (
+        <ul className="mt-3 space-y-1.5">
+          {includes.map((item) => (
+            <li key={item} className="flex items-start gap-2 text-sm leading-snug text-fg">
+              <LuCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />
+              {item}
+            </li>
+          ))}
+        </ul>
+      )}
 
-      <Link
-        href="/contact"
-        className="relative mt-auto inline-flex items-center gap-1.5 pt-7 text-[0.95rem] font-medium text-accent hover:text-accent-hover"
-      >
-        Discuss this service
-        <LuArrowRight aria-hidden="true" className="size-4 transition group-hover:translate-x-0.5" />
-        <span className="sr-only">: {title}</span>
-      </Link>
+      <div className="mt-auto pt-3">
+        <Link
+          href="/contact"
+          aria-label={`Discuss this service: ${title}`}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-sm text-sm font-semibold text-accent hover:text-accent-hover"
+        >
+          Discuss this service
+          <LuArrowRight aria-hidden="true" className="size-4 transition group-hover:translate-x-0.5" />
+        </Link>
+      </div>
     </article>
   );
 }

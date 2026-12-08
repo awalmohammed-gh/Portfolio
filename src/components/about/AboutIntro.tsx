@@ -1,8 +1,7 @@
 import Image from "next/image";
-import { LuArrowRight, LuDownload } from "react-icons/lu";
+import { LuArrowRight, LuChevronDown, LuDownload } from "react-icons/lu";
 import ButtonLink from "@/components/ui/ButtonLink";
 import Container from "@/components/ui/Container";
-import Eyebrow from "@/components/ui/Eyebrow";
 import Icon from "@/components/ui/Icon";
 import { getContent, getPublishedProjects, getSiteSettings } from "@/lib/data/public";
 import { fill } from "@/lib/format";
@@ -13,82 +12,86 @@ export default async function AboutIntro() {
     getPublishedProjects(),
     getSiteSettings(),
   ]);
+  const header = about.header;
   const values = { count: projects.length };
+  const hasBiography = about.paragraphs.some(Boolean) || about.facts.length > 0;
 
   return (
-    <section aria-labelledby="about-intro" className="py-12 sm:py-16">
-      <Container className="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
-        <figure className="reveal lg:sticky lg:top-28 lg:col-span-5">
-          <div className="relative aspect-4/5 overflow-hidden rounded-4xl border border-line bg-surface-2 shadow-card">
-            {about.photo && (
-              <Image
-                src={about.photo.url}
-                alt={about.photo.alt ?? ""}
-                fill
-                sizes="(min-width: 1024px) 640px, 100vw"
-                className="profile-photo"
-              />
+    <section aria-labelledby="about-intro">
+      <Container>
+        <div className="grid items-center gap-4 border-b border-line pt-10 pb-8 sm:pt-14 sm:pb-12 md:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] md:gap-7 lg:pt-17">
+          <div className="min-w-0">
+            {header.eyebrow && (
+              <p className="inline-flex rounded-lg bg-accent-soft px-3 py-1.5 text-xs font-bold tracking-[0.12em] text-accent uppercase">
+                {header.eyebrow}
+              </p>
             )}
+            <h1 id="about-intro" className="mt-4 text-[clamp(2.65rem,5.2vw,5.2rem)] leading-[1.06] font-bold tracking-[-0.065em] text-balance text-fg [overflow-wrap:anywhere]">
+              {header.title.lead || settings.siteName}
+              {header.title.highlight && <> <span className="text-accent">{header.title.highlight}</span></>}
+            </h1>
+            {(about.title.lead || about.title.highlight) && (
+              <p className="mt-2 text-xl leading-tight font-bold tracking-tight text-balance text-fg sm:text-2xl lg:text-3xl">
+                {about.title.lead}{" "}<span className="text-accent">{about.title.highlight}</span>
+              </p>
+            )}
+            {header.description && (
+              <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-pretty text-muted sm:text-lg">
+                {header.description}
+              </p>
+            )}
+            <div className="mt-6 flex flex-wrap gap-3 [&>a]:rounded-xl">
+              {about.primaryCta.href && about.primaryCta.label && (
+                <ButtonLink href={about.primaryCta.href}>
+                  {about.primaryCta.label}
+                  <LuArrowRight aria-hidden="true" className="size-4" />
+                </ButtonLink>
+              )}
+              {about.secondaryCta.href && about.secondaryCta.label && (
+                <ButtonLink href={about.secondaryCta.href} variant="secondary">
+                  {about.secondaryCta.label}
+                </ButtonLink>
+              )}
+              {about.resumeUrl && (
+                <ButtonLink href={about.resumeUrl} variant="secondary" external>
+                  <LuDownload aria-hidden="true" className="size-4" />
+                  {about.resumeLabel || "Résumé"}
+                </ButtonLink>
+              )}
+            </div>
           </div>
-          <figcaption className="mt-4 flex items-center justify-between text-sm text-muted">
-            <span className="font-medium text-fg">{settings.siteName}</span>
-            <span>{about.photoCaption}</span>
-          </figcaption>
-        </figure>
-
-        <div className="lg:col-span-7">
-          <div className="reveal">
-            <Eyebrow>{about.eyebrow}</Eyebrow>
-            <h2
-              id="about-intro"
-              className="mt-4 text-3xl font-semibold tracking-tight text-balance text-fg sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
-            >
-              {about.title.lead} <span className="text-gradient">{about.title.highlight}</span>
-            </h2>
-          </div>
-
-          <div className="reveal mt-7 space-y-5 text-base leading-8 text-muted sm:text-lg sm:leading-8">
-            {about.paragraphs.map((paragraph, index) => (
-              <p key={index}>{fill(paragraph, values)}</p>
-            ))}
-          </div>
-
-          {about.facts.length > 0 && (
-            <dl className="reveal mt-9 grid gap-3 sm:grid-cols-3">
-              {about.facts.map(({ icon, label, value }) => (
-                <div key={label} className="rounded-2xl border border-line bg-surface p-5 shadow-card">
-                  <dt className="flex items-center gap-2 text-sm text-muted">
-                    <Icon name={icon} aria-hidden="true" className="size-4 text-accent" />
-                    {label}
-                  </dt>
-                  <dd className="mt-2 font-medium text-fg">{fill(value, values)}</dd>
-                </div>
-              ))}
-            </dl>
+          <Image
+            src="/images/about-layered-illustration.webp"
+            alt=""
+            width={960}
+            height={960}
+            sizes="(min-width: 1024px) 420px, (min-width: 768px) 37vw, 288px"
+            className="mx-auto h-auto w-full max-w-72 md:max-w-[26rem]"
+          />
+          {hasBiography && (
+            <details className="group text-sm text-muted md:col-span-2">
+              <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg font-medium text-accent [&::-webkit-details-marker]:hidden">
+                {about.eyebrow || "More about my background"}
+                <LuChevronDown aria-hidden="true" className="size-4 group-open:rotate-180" />
+              </summary>
+              <div className="mt-4 max-w-3xl space-y-3 text-base leading-relaxed">
+                {about.paragraphs.filter(Boolean).map((paragraph, index) => <p key={index}>{fill(paragraph, values)}</p>)}
+              </div>
+              {about.facts.length > 0 && (
+                <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+                  {about.facts.map(({ icon, label, value }) => (
+                    <div key={label} className="rounded-xl border border-line bg-surface p-4">
+                      <dt className="flex items-center gap-2">
+                        <Icon name={icon} aria-hidden="true" className="size-4 text-accent" />
+                        {label}
+                      </dt>
+                      <dd className="mt-1.5 font-medium text-fg">{fill(value, values)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </details>
           )}
-
-          <div className="reveal mt-9 flex flex-wrap gap-3">
-            {about.primaryCta.label && about.primaryCta.href && (
-              <ButtonLink href={about.primaryCta.href}>
-                {about.primaryCta.label}
-                <LuArrowRight
-                  aria-hidden="true"
-                  className="size-4 transition group-hover/button:translate-x-0.5"
-                />
-              </ButtonLink>
-            )}
-            {about.secondaryCta.label && about.secondaryCta.href && (
-              <ButtonLink href={about.secondaryCta.href} variant="secondary">
-                {about.secondaryCta.label}
-              </ButtonLink>
-            )}
-            {about.resumeUrl && (
-              <ButtonLink href={about.resumeUrl} variant="secondary" external>
-                <LuDownload aria-hidden="true" className="size-4" />
-                {about.resumeLabel || "Résumé"}
-              </ButtonLink>
-            )}
-          </div>
         </div>
       </Container>
     </section>

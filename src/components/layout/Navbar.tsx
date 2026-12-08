@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { LuArrowUpRight } from "react-icons/lu";
 import Logo from "@/components/ui/Logo";
 import ThemeToggle from "@/components/ui/ThemeToggle";
@@ -14,20 +15,38 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Floating public navigation with a centered desktop link group. */
+/** The page counts as scrolled once it moves a few pixels from the top. */
+const SCROLL_THRESHOLD = 8;
+
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+
+const getScrolled = () => window.scrollY > SCROLL_THRESHOLD;
+const getServerScrolled = () => false;
+
+/** Full-width sticky public navigation, the same size on every page; its bottom border appears on scroll. */
 export default function Navbar({ siteName, logo }: { siteName: string; logo?: ImageAsset }) {
   const pathname = usePathname();
+  const isHome = pathname === "/";
+  const scrolled = useSyncExternalStore(subscribeToScroll, getScrolled, getServerScrolled);
   const pageLinks = navLinks.filter((link) => link.href !== "/contact");
 
   return (
-    <header className={`${styles.header} z-50`}>
+    <header className={`${styles.header} ${scrolled ? styles.scrolled : ""} z-50`}>
+      {/* Same width and padding as <Container>, so the bar lines up with page content everywhere. */}
       <nav
         aria-label="Primary"
-        className={`${styles.nav} mx-auto flex h-14 w-full max-w-330 items-center justify-between gap-3 px-4 sm:h-16 sm:px-6`}
+        className={`${styles.nav} mx-auto flex h-16 w-full max-w-330 items-center justify-between gap-3 px-4 sm:px-6 md:h-18 lg:px-8`}
       >
         <Link href="/" className="flex min-w-0 flex-col items-start justify-center gap-0.5 justify-self-start rounded-lg" aria-label={`${siteName}, home`}>
           <Logo name={siteName} image={logo} className="max-w-full truncate object-contain" />
-          <span className="hidden text-[0.6rem] font-medium tracking-[0.16em] text-subtle uppercase lg:block">Portfolio &amp; selected work</span>
+          {isHome && (
+            <span className="hidden text-[0.6rem] font-medium tracking-[0.2em] text-subtle uppercase lg:block">
+              Software developer
+            </span>
+          )}
         </Link>
 
         <ul className="hidden items-center gap-0.5 rounded-full border border-line bg-surface-2/60 p-1 md:flex">

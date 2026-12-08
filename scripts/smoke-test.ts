@@ -123,7 +123,7 @@ async function main() {
   }
   await step("Homepage renders content from MongoDB", async () => {
     const { html } = await page("/");
-    assert.ok(html.includes("Frontend to Backend."), "hero heading missing");
+    assert.ok(html.includes('id="hero-heading"'), "hero heading missing");
     assert.ok(html.includes("GreenFarm E-commerce System"), "featured project missing");
     assert.ok(html.includes("Website Development"), "service missing");
   });

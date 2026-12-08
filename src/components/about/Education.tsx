@@ -1,62 +1,44 @@
-import { LuCircleCheck, LuExternalLink, LuHourglass } from "react-icons/lu";
-import Icon from "@/components/ui/Icon";
+import { LuExternalLink } from "react-icons/lu";
 import Tag from "@/components/ui/Tag";
 import type { EducationEntry } from "@/types/education";
 
-/** Vertical education timeline, most recent first. */
+/** A single timeline containing the qualification, status, and supporting records. */
 export default function Education({ education }: { education: EducationEntry[] }) {
   return (
-    <ol className="relative space-y-5 before:absolute before:top-6 before:bottom-6 before:left-6 before:w-px before:bg-line">
-      {education.map((entry) => {
-        const completed = entry.qualification.status === "completed";
+    <ol className="rounded-2xl border border-line bg-surface p-5 shadow-card sm:px-8 sm:py-6">
+      {education.map(({ id, institution, institutionShort, qualification, course, note, certificate }) => {
+        const completed = qualification.status === "completed";
 
         return (
-          <li key={entry.id} className="reveal relative flex gap-5">
-            <span className="relative z-10 grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface text-accent shadow-card">
-              <Icon name={entry.icon} aria-hidden="true" className="size-5" />
-            </span>
-
-            <article className="flex-1 rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-7">
-              <p className="font-mono text-xs font-medium tracking-[0.14em] text-accent uppercase">
-                {entry.level}
-              </p>
-              <h3 className="mt-2 text-xl font-semibold tracking-tight text-fg">
-                {entry.institution}
-                {entry.institutionShort && (
-                  <span className="font-normal text-muted"> ({entry.institutionShort})</span>
-                )}
-              </h3>
-              <p className="mt-1.5 text-base text-muted">
-                {entry.qualification.title} ({entry.qualification.shortTitle})
-              </p>
-              {entry.course && <p className="mt-1 text-[0.95rem] text-muted">{entry.course}</p>}
-
-              <Tag tone={completed ? "success" : "warning"} className="mt-4">
-                {completed ? (
-                  <LuCircleCheck aria-hidden="true" className="size-3.5" />
-                ) : (
-                  <LuHourglass aria-hidden="true" className="size-3.5" />
-                )}
-                {entry.qualification.statusLabel}
+          <li
+            key={id}
+            className="relative pl-7 pb-6 last:pb-0 before:absolute before:top-2 before:bottom-0 before:left-1.5 before:w-px before:bg-accent/25 last:before:hidden sm:pl-10"
+          >
+            <span aria-hidden="true" className="absolute top-1.5 left-0 size-3 rounded-full bg-accent ring-4 ring-surface" />
+            <h3 className="text-lg leading-snug font-bold tracking-tight text-fg sm:text-xl">
+              {institution}
+              {institutionShort && <span className="font-normal text-muted"> ({institutionShort})</span>}
+            </h3>
+            <p className="mt-1 text-sm text-muted sm:text-base">{qualification.title}</p>
+            {course && course !== qualification.title && <p className="mt-1 text-sm text-muted">{course}</p>}
+            {qualification.statusLabel && (
+              <Tag tone={completed ? "default" : "warning"} className="mt-2.5">
+                {qualification.statusLabel}
               </Tag>
-
-              {entry.note && (
-                <p className="mt-4 text-[0.95rem] leading-7 text-muted">{entry.note}</p>
-              )}
-
-              {entry.certificate && (
-                <a
-                  href={entry.certificate.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover"
-                >
-                  View certificate
-                  <LuExternalLink aria-hidden="true" className="size-3.5" />
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              )}
-            </article>
+            )}
+            {note && <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted">{note}</p>}
+            {certificate && (
+              <a
+                href={certificate.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover"
+              >
+                View certificate
+                <LuExternalLink aria-hidden="true" className="size-3.5" />
+                <span className="sr-only"> for {institution} (opens in a new tab)</span>
+              </a>
+            )}
           </li>
         );
       })}

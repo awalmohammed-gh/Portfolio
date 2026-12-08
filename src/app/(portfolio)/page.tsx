@@ -1,8 +1,8 @@
 import FeaturedProjects from "@/components/home/FeaturedProjects";
-import FullStackOverview from "@/components/home/FullStackOverview";
 import Hero from "@/components/home/Hero";
 import ServicesPreview from "@/components/home/ServicesPreview";
-import TechMarquee from "@/components/home/TechMarquee";
+import Solutions from "@/components/home/Solutions";
+import TechStack from "@/components/home/TechStack";
 import CallToAction from "@/components/ui/CallToAction";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -14,11 +14,11 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <TechMarquee />
+      <TechStack />
       <FeaturedProjects />
-      <FullStackOverview />
+      <Solutions />
       <ServicesPreview />
-      <CallToAction />
+      <CallToAction compact />
     </>
   );
 }

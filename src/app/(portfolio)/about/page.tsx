@@ -1,11 +1,9 @@
 import AboutIntro from "@/components/about/AboutIntro";
 import Education from "@/components/about/Education";
 import ExperienceTimeline from "@/components/about/ExperienceTimeline";
-import Qualifications from "@/components/about/Qualifications";
 import Skills from "@/components/about/Skills";
 import CallToAction from "@/components/ui/CallToAction";
 import Container from "@/components/ui/Container";
-import PageHeader from "@/components/ui/PageHeader";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { getContent, getEducation } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/metadata";
@@ -15,55 +13,30 @@ export async function generateMetadata() {
   return pageMetadata("/about", about.seo);
 }
 
-export default async function AboutPage() {
-  const [about, educationCopy, education] = await Promise.all([
-    getContent("about"),
-    getContent("education"),
-    getEducation(),
-  ]);
+async function EducationSection() {
+  const [copy, education] = await Promise.all([getContent("education"), getEducation()]);
+  if (education.length === 0) return null;
 
   return (
-    <>
-      <PageHeader
-        eyebrow={about.header.eyebrow}
-        title={
-          <>
-            {about.header.title.lead} <span className="text-gradient">{about.header.title.highlight}</span>
-          </>
-        }
-        description={about.header.description}
-      />
+    <section id="education" aria-labelledby="education-heading" className="scroll-mt-24 pt-9 sm:pt-12">
+      <Container>
+        <SectionHeading id="education-heading" compact title={copy.title || "Education"} />
+        <div className="mt-5">
+          <Education education={education} />
+        </div>
+      </Container>
+    </section>
+  );
+}
 
+export default function AboutPage() {
+  return (
+    <>
       <AboutIntro />
       <Skills />
       <ExperienceTimeline />
-
-      {education.length > 0 && (
-        <section id="education" aria-labelledby="education-heading" className="scroll-mt-24 py-16 sm:py-24">
-          <Container>
-            <SectionHeading
-              id="education-heading"
-              eyebrow={educationCopy.eyebrow}
-              title={educationCopy.title}
-              description={educationCopy.description}
-            />
-            <div className="mt-12 grid gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-7">
-                <Education education={education} />
-              </div>
-              <div className="lg:col-span-5">
-                <Qualifications
-                  education={education}
-                  title={educationCopy.qualificationsTitle}
-                  note={educationCopy.qualificationsNote}
-                />
-              </div>
-            </div>
-          </Container>
-        </section>
-      )}
-
-      <CallToAction />
+      <EducationSection />
+      <CallToAction compact singleAction title="Have a project in mind?" description="" />
     </>
   );
 }
