@@ -101,9 +101,11 @@ import {
   SiAxios,
   SiBootstrap,
   SiChakraui,
+  SiClaude,
   SiCloudinary,
   SiCplusplus,
   SiCss,
+  SiCursor,
   SiDart,
   SiDigitalocean,
   SiDjango,
@@ -117,7 +119,9 @@ import {
   SiGit,
   SiGithub,
   SiGithubactions,
+  SiGithubcopilot,
   SiGooglecloud,
+  SiGooglegemini,
   SiGraphql,
   SiHtml5,
   SiJavascript,
@@ -171,7 +175,7 @@ import {
   SiYarn,
   SiZod,
 } from "react-icons/si";
-import { TbApi, TbBrandCSharp, TbShieldLock } from "react-icons/tb";
+import { TbApi, TbBrandCSharp, TbBrandOpenai, TbShieldLock } from "react-icons/tb";
 import { VscVscode } from "react-icons/vsc";
 
 /**
@@ -252,6 +256,11 @@ export const iconGroups = {
     SiNotion,
     SiTrello,
     SiJira,
+    SiClaude,
+    TbBrandOpenai,
+    SiGithubcopilot,
+    SiGooglegemini,
+    SiCursor,
     SiFlutter,
     SiDart,
     SiKotlin,

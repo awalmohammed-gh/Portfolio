@@ -7,81 +7,157 @@
   text-transform: uppercase;
 }
 
-.stage {
-  --cycle: 4.5s;
-  max-width: 68rem;
-  margin: 1.2rem auto 0;
-}
+/* ---------- Board ---------- */
 
-.board {
-  --trace: color-mix(in srgb, var(--accent) 32%, var(--line));
+.stage {
+  --cycle: 6s;
+  --frame: color-mix(in srgb, var(--accent) 36%, var(--line));
+  --wire: color-mix(in srgb, var(--accent) 72%, var(--line));
+  --trace: color-mix(in srgb, var(--accent) 30%, var(--line));
+  --board: color-mix(in srgb, var(--surface) 72%, var(--bg));
   position: relative;
-  padding: 1.15rem clamp(0.75rem, 3vw, 2.5rem) 1.5rem;
+  max-width: 76rem;
+  margin: 1.4rem auto 0;
+  padding: clamp(1.25rem, 3vw, 2.25rem) clamp(0.85rem, 3vw, 2.25rem);
   border: 1px solid var(--line);
-  border-radius: 1.4rem;
+  border-radius: 1.6rem;
   background:
     radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--accent) 8%, transparent), transparent 72%),
     radial-gradient(var(--trace) 0.65px, transparent 0.85px) center / 18px 18px,
-    color-mix(in srgb, var(--surface) 72%, var(--bg));
+    var(--board);
 }
 
-.board::before,
-.board::after {
+.diagram {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ---------- Layers ---------- */
+
+.layer {
+  --rest-border: var(--frame);
+  --rest-shadow: var(--shadow);
+  position: relative;
+  width: 100%;
+  padding: 1.1rem clamp(0.75rem, 2vw, 1.25rem) 1.3rem;
+  border: 1.5px solid var(--frame);
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 60%, var(--surface)), var(--surface));
+  box-shadow: var(--shadow);
+}
+
+/* Offset corner brackets, like a sketched frame. */
+.layer::before,
+.layer::after {
   position: absolute;
-  width: 1rem;
-  height: 1rem;
-  border: 1px solid var(--trace);
+  width: min(5rem, 35%);
+  height: min(5rem, 40%);
+  border: 1.5px solid var(--frame);
+  opacity: 0.75;
   pointer-events: none;
   content: "";
 }
 
-.board::before {
-  inset: 0.55rem auto auto 0.55rem;
+.layer::before {
+  inset: -0.6rem auto auto -0.6rem;
   border-right: 0;
   border-bottom: 0;
-  border-top-left-radius: 0.65rem;
+  border-top-left-radius: 1.6rem;
 }
 
-.board::after {
-  inset: auto 0.55rem 0.55rem auto;
+.layer::after {
+  inset: auto -0.6rem -0.6rem auto;
   border-top: 0;
   border-left: 0;
-  border-bottom-right-radius: 0.65rem;
+  border-bottom-right-radius: 1.6rem;
 }
 
-.rail {
-  position: relative;
-  width: min(85%, 34rem);
-  height: 10px;
-  margin: 0 auto 1.05rem;
-  background:
-    radial-gradient(circle, var(--accent) 1.5px, transparent 2.5px) left center / 9px 9px no-repeat,
-    radial-gradient(circle, var(--accent) 1.5px, transparent 2.5px) right center / 9px 9px no-repeat,
-    linear-gradient(90deg, var(--trace), var(--accent), var(--trace)) center / calc(100% - 9px) 1px no-repeat;
+.backend,
+.database {
+  max-width: 24rem;
 }
 
-.rail::after {
-  position: absolute;
-  top: 3px;
-  left: 0;
-  width: 17%;
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, var(--accent) 58%, var(--accent-2) 93%, var(--fg));
-  box-shadow: 6px 0 15px var(--accent);
-  opacity: 0;
-  content: "";
+.layerTitle {
+  margin-bottom: 0.95rem;
+  color: var(--fg);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
 }
 
-.list {
+.chips {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
 }
 
+.backend .chips,
+.database .chips {
+  flex-direction: column;
+}
+
+/* ---------- Links between layers ---------- */
+
+.link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem clamp(0.6rem, 4vw, 2.5rem);
+  min-height: 2.5rem;
+  padding-block: 2.5rem;
+}
+
+/* ---------- Workflow ---------- */
+
+.workflow {
+  width: 100%;
+  margin-top: 3rem;
+  padding: 1.1rem clamp(0.75rem, 2.5vw, 1.5rem) 1.4rem;
+  border: 1.5px solid var(--frame);
+  border-radius: 1.4rem;
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
+  box-shadow: var(--shadow);
+}
+
+.workflowRow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.75rem;
+}
+
+.workspace {
+  --rest-border: var(--frame);
+  --rest-shadow: 0 0 #0000;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.7rem;
+  border: 1.5px solid var(--frame);
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.pipeline {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+/* ---------- Chips ---------- */
+
 .chip {
+  --rest-border: var(--line);
+  --rest-shadow: 0 0 #0000;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -95,7 +171,17 @@
   color: var(--fg);
   font-size: 0.875rem;
   font-weight: 500;
+  white-space: nowrap;
   transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.wideChip {
+  --rest-shadow: var(--shadow);
+  max-width: 10.5rem;
+  padding: 0.5rem 1rem 0.5rem 0.5rem;
+  line-height: 1.25;
+  white-space: normal;
+  box-shadow: var(--shadow);
 }
 
 .name {
@@ -103,15 +189,9 @@
   overflow-wrap: anywhere;
 }
 
-.chip::after {
-  position: absolute;
-  inset: -1px;
-  border: 2px solid var(--accent);
-  border-radius: inherit;
-  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 15px -6px var(--accent);
-  opacity: 0;
-  pointer-events: none;
-  content: "";
+/* Pills on the wires wrap between words, never inside one. */
+.wideChip .name {
+  overflow-wrap: normal;
 }
 
 .icon {
@@ -138,21 +218,181 @@
   }
 }
 
-.stage[data-animating="true"] .rail::after {
-  animation: traceSignal var(--cycle) linear infinite;
+@media (max-width: 26rem) {
+  .pipeline {
+    gap: 1.6rem;
+  }
+
+  .pipeline .chip {
+    gap: 0.45rem;
+    padding: 0.3rem 0.75rem 0.3rem 0.3rem;
+    font-size: 0.8rem;
+  }
+
+  .pipeline .icon {
+    width: 1.65rem;
+  }
 }
 
-.stage[data-animating="true"] .chip::after {
-  animation: badgeSignal var(--cycle) ease-out var(--signal-delay) infinite;
+/* ---------- Side-by-side layout ---------- */
+
+@media (min-width: 68rem) {
+  .diagram {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) 15rem minmax(0, 0.9fr) 13rem minmax(0, 0.8fr);
+    align-items: center;
+  }
+
+  .backend,
+  .database {
+    max-width: none;
+  }
+
+  .link {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 1.6rem;
+    padding: 0 1.6rem;
+  }
+
+  .workflow {
+    grid-column: 1 / -1;
+    margin-top: 5.5rem;
+  }
+
+  .workflowRow {
+    flex-direction: row;
+    justify-content: center;
+    gap: 2.75rem;
+  }
+
+  .workspace {
+    flex: 0 1 auto;
+  }
+
+  .pipeline {
+    flex: none;
+    gap: 2.75rem;
+  }
 }
 
-.stage[data-animating="true"] .icon {
-  animation: iconSignal var(--cycle) ease-out var(--signal-delay) infinite;
+/* ---------- Wires & packets ---------- */
+
+.wires {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.wires.above,
+.packet.above {
+  z-index: 2;
+}
+
+.wire,
+.deployWire {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.deployWire {
+  stroke-dasharray: 7 7;
+}
+
+.arrowHead {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.deployLabel {
+  position: absolute;
+  z-index: 2;
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  background: var(--board);
+  color: var(--accent);
+  font-size: 1rem;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.packet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  display: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent),
+    0 0 16px 3px var(--accent);
+  offset-anchor: center;
+  offset-rotate: 0deg;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.packet[data-flow="deliver"] {
+  background: var(--accent-2);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent-2) 22%, transparent),
+    0 0 16px 3px var(--accent-2);
+}
+
+/* ---------- Animation ---------- */
+
+/* When each part lights up, in seconds into the cycle, so it glows as a packet reaches it. */
+.stage [data-node="frontend"] { --at: 5.9s; }
+.stage [data-node="request"] { --at: 0.55s; }
+.stage [data-node="backend"] { --at: 1.4s; }
+.stage [data-node="dataLayer"] { --at: 2.05s; }
+.stage [data-node="database"] { --at: 2.9s; }
+.stage [data-node="response"] { --at: 5.05s; }
+.stage [data-node="workspace"] { --at: 0s; }
+.stage [data-node="pipe-0"] { --at: 1.4s; }
+.stage [data-node="pipe-1"] { --at: 2.9s; }
+.stage [data-node="pipe-2"] { --at: 4.4s; }
+.stage [data-node="pipe-3"] { --at: 5.9s; }
+
+.stage[data-animating="true"] .packet {
+  display: block;
+  animation: travel var(--cycle) linear infinite;
+}
+
+.stage[data-animating="true"] .deployWire {
+  animation: march 0.9s linear infinite;
+}
+
+.stage[data-animating="true"] [data-node] {
+  animation: glow var(--cycle) ease-out var(--at, 0s) infinite;
+}
+
+/* The backend is reached twice: by the request, then by the database's reply. */
+.stage[data-animating="true"] [data-node="backend"] {
+  animation-name: glowTwice;
+}
+
+.stage[data-animating="true"] .chip[data-node] .icon {
+  animation: iconGlow var(--cycle) ease-out var(--at, 0s) infinite;
 }
 
 @media (hover: hover) {
-  .stage[data-animating="true"] .chip:hover::after,
-  .stage[data-animating="true"] .chip:hover .icon {
+  .stage[data-animating="true"] .chip[data-node]:hover,
+  .stage[data-animating="true"] .chip[data-node]:hover .icon {
     animation: none;
   }
 }
@@ -162,29 +402,35 @@
   .icon {
     transition: none;
   }
+}
 
-  /* A visitor can explicitly start this effect while keeping reduced motion elsewhere. */
-  .stage[data-animating="true"] .rail::after,
-  .stage[data-animating="true"] .chip::after,
-  .stage[data-animating="true"] .icon {
-    animation-duration: var(--cycle) !important;
-    animation-delay: var(--signal-delay, 0s) !important;
-    animation-iteration-count: infinite !important;
+@keyframes travel {
+  0% { offset-distance: 0%; opacity: 0; }
+  4%, 21% { opacity: 1; }
+  25%, 100% { offset-distance: 100%; opacity: 0; }
+}
+
+@keyframes march {
+  to { stroke-dashoffset: -14; }
+}
+
+@keyframes glow {
+  0%, 16%, 100% { border-color: var(--rest-border); box-shadow: var(--rest-shadow); }
+  5%, 9% {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft), 0 0 26px -6px var(--accent);
   }
 }
 
-@keyframes traceSignal {
-  0% { transform: translateX(0); opacity: 0; }
-  8%, 65% { opacity: 1; }
-  75%, 100% { transform: translateX(488%); opacity: 0; }
+@keyframes glowTwice {
+  0%, 16%, 50%, 66%, 100% { border-color: var(--rest-border); box-shadow: var(--rest-shadow); }
+  5%, 9%, 55%, 59% {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft), 0 0 26px -6px var(--accent);
+  }
 }
 
-@keyframes badgeSignal {
-  0%, 24%, 100% { opacity: 0; }
-  7%, 13% { opacity: 1; }
-}
-
-@keyframes iconSignal {
-  0%, 24%, 100% { background: var(--accent-soft); color: var(--accent); }
-  7%, 13% { background: var(--accent); color: var(--accent-fg); }
+@keyframes iconGlow {
+  0%, 16%, 100% { background: var(--accent-soft); color: var(--accent); }
+  5%, 9% { background: var(--accent); color: var(--accent-fg); }
 }

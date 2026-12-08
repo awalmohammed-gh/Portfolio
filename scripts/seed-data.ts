@@ -275,13 +275,16 @@ export const skillGroups = [
   },
   {
     title: "Development Tools",
-    description: "Version control, editing, and deployment workflow.",
+    description: "Version control, editing, deployment, and AI-assisted development workflow.",
     icon: "FaToolbox",
     skills: [
       { name: "Git", icon: "SiGit" },
       { name: "GitHub", icon: "SiGithub" },
       { name: "VS Code", icon: "VscVscode" },
       { name: "Vercel", icon: "SiVercel" },
+      { name: "Claude Code", icon: "SiClaude" },
+      { name: "Codex", icon: "TbBrandOpenai" },
+      { name: "AI-Assisted Development", icon: "FaRobot" },
     ],
   },
 ];
@@ -365,7 +368,7 @@ export const education = [
 /** Page copy that was hardcoded in components. */
 export const content = {
   hero: {
-    badge: "Software Developer",
+    badge: "Full-Stack Web Developer",
     heading: { lead: "Turning ideas into powerful digital", highlight: "solutions." },
     intro: "",
     description:
@@ -374,7 +377,7 @@ export const content = {
     secondaryCta: { label: "Let's talk", href: "/contact" },
     image: profileImage,
     coreStackTitle: "Core tools",
-    coreStack: ["React.js", "Next.js", "TypeScript", "Tailwind CSS", "Node.js", "Express.js", "MongoDB", "REST APIs"],
+    coreStack: ["React.js", "Next.js", "TypeScript", "Tailwind CSS", "AI-Assisted Development", "Node.js", "Express.js", "MongoDB", "REST APIs"],
     projectsCardLabel: "Portfolio",
     projectsCardCaption: "Published projects in my portfolio",
   },
@@ -409,12 +412,13 @@ export const content = {
     photo: profileImage,
     photoCaption: "At work",
     eyebrow: "More about my background",
-    title: { lead: "Software engineer &", highlight: "full-stack developer." },
+    title: { lead: "Full-Stack", highlight: "Web Developer." },
     paragraphs: [
       "I’m Mohammed Awal, a Full-Stack Web Developer focused on creating modern, reliable, and scalable digital products.",
       "I design and develop business systems, web applications, dashboards, e-commerce platforms, management systems, and custom software solutions that solve real operational problems.",
       "I’ve completed my coursework for a Bachelor of Information Technology at Accra Institute of Technology, with graduation pending. Alongside that foundation, I’ve built e-commerce platforms, a real estate management platform, an employee management system, a car rental system with role-based dashboards, and a learning management system.",
-      "My core stack includes React, Next.js, TypeScript, Node.js, MongoDB, REST APIs, authentication, and modern frontend technologies. I also use AI-assisted development tools to improve productivity, debugging, testing, and development speed while maintaining a strong understanding of the underlying code and architecture.",
+      "My core stack includes React, Next.js, TypeScript, Node.js, MongoDB, REST APIs, authentication, and modern frontend technologies.",
+      "I use AI tools such as Claude Code and Codex as part of my everyday workflow to speed up development: scaffolding features, debugging, writing tests, and reviewing code. That means clients get working software faster, while I stay in control of every decision and keep a thorough understanding of the code and architecture behind it.",
       "My focus is not only on making applications look good, but on creating systems that are responsive, secure, maintainable, user-friendly, and designed around real business requirements.",
     ],
     facts: [

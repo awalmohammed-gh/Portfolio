@@ -22,7 +22,7 @@ export default async function Hero() {
   ]);
   const qualification = education[0];
   const visibleSkills = new Set(skillGroups.flatMap(({ skills }) => skills.map(({ name }) => name)));
-  const coreTools = hero.coreStack.filter((name) => visibleSkills.has(name)).slice(0, 4);
+  const coreTools = hero.coreStack.filter((name) => visibleSkills.has(name)).slice(0, 5);
 
   return (
     <section aria-labelledby="hero-heading" className={styles.hero}>
