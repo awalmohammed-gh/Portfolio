@@ -1,0 +1,595 @@
+/* ---------- Header ---------- */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(42% 60% at 88% 20%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+    radial-gradient(30% 45% at 62% 95%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.8rem 0.35rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pulse {
+  position: relative;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.pulse::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  content: "";
+  animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* The project count sits raised beside the heading, like a footnote mark. */
+.countMark {
+  display: inline-block;
+  margin-left: 0.35em;
+  padding: 0.2em 0.55em;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: clamp(0.85rem, 1.6vw, 1.15rem);
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: super;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+
+.stats > div {
+  padding: 1.1rem 1.25rem;
+}
+
+.stats > div + div {
+  border-left: 1px solid var(--line);
+}
+
+/* ---------- Toolbar ---------- */
+
+.toolbar {
+  position: sticky;
+  top: 4.75rem;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+
+@media (min-width: 768px) {
+  .toolbar {
+    top: 5.25rem;
+  }
+}
+
+.segments {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.segment {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.95rem;
+  border-radius: 0.85rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.segment:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+.segment[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  box-shadow: 0 8px 20px -10px var(--accent);
+}
+
+.segmentCount {
+  min-width: 1.6rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--subtle);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.segment[aria-pressed="true"] .segmentCount {
+  background: rgb(255 255 255 / 0.2);
+  color: inherit;
+}
+
+.search {
+  position: relative;
+  flex: 1 1 15rem;
+  max-width: 22rem;
+}
+
+.search input {
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 2.6rem 0 2.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--surface);
+  color: var(--fg);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search input::placeholder {
+  color: var(--subtle);
+}
+
+.search input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.kbd {
+  position: absolute;
+  top: 50%;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.4rem;
+  color: var(--subtle);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .segments {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+
+  .segment {
+    gap: 0.35rem;
+    padding: 0 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .search {
+    max-width: none;
+  }
+
+  .kbd {
+    display: none;
+  }
+}
+
+/* ---------- Grid ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Card ---------- */
+
+.card {
+  --tint: #6366f1;
+  position: relative;
+  display: grid;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(120% 60% at 100% 100%, color-mix(in srgb, var(--tint) 7%, transparent), transparent 70%),
+    var(--surface);
+  box-shadow: var(--shadow);
+  container-type: inline-size;
+  transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+
+.card[data-tint="emerald"] { --tint: #10b981; }
+.card[data-tint="violet"] { --tint: #8b5cf6; }
+.card[data-tint="blue"] { --tint: #3b82f6; }
+.card[data-tint="amber"] { --tint: #f59e0b; }
+.card[data-tint="rose"] { --tint: #f43f5e; }
+.card[data-tint="cyan"] { --tint: #06b6d4; }
+
+.card:hover,
+.card:focus-within {
+  border-color: color-mix(in srgb, var(--tint) 45%, var(--line));
+  box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--tint) 55%, transparent);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+
+/* Tinted stage with the screenshot rising from its bottom edge. */
+.media {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0.5rem 0.5rem 0;
+  padding: 1.75rem 1.75rem 0;
+  border-radius: 1.35rem;
+  background:
+    radial-gradient(70% 90% at 50% 110%, color-mix(in srgb, var(--tint) 55%, transparent), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tint) 16%, var(--surface-2)), var(--surface-2) 70%);
+}
+
+.media::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--fg) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--fg) 6%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(80% 80% at 50% 0%, black, transparent 75%);
+  content: "";
+}
+
+.window {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  border-bottom: 0;
+  border-radius: 0.8rem 0.8rem 0 0;
+  background: var(--surface);
+  box-shadow: 0 -12px 40px -16px color-mix(in srgb, var(--tint) 70%, transparent);
+  transform: translateY(0.5rem);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card:hover .window {
+  transform: translateY(-0.25rem);
+}
+
+.windowBar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 1.5rem;
+  padding: 0 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.windowBar > span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+
+.windowBar > span:nth-child(1) { background: #ff5f57; }
+.windowBar > span:nth-child(2) { background: #febc2e; }
+.windowBar > span:nth-child(3) { background: #28c840; }
+
+.address {
+  flex: 1;
+  max-width: 14rem;
+  height: 0.85rem;
+  margin-inline: auto;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.shot {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+}
+
+.shot img {
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card:hover .shot img {
+  transform: scale(1.03);
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(50% 60% at 50% 50%, color-mix(in srgb, var(--tint) 18%, transparent), transparent 70%),
+    var(--surface-2);
+}
+
+.placeholderIcon {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: 1px solid color-mix(in srgb, var(--tint) 35%, var(--line));
+  border-radius: 1.25rem;
+  background: var(--surface);
+  color: var(--tint);
+  box-shadow: 0 16px 40px -16px var(--tint);
+}
+
+/* A round "open" arrow that drops in on hover. */
+.open {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transform: translateY(-0.5rem) scale(0.7) rotate(-45deg);
+  transition: opacity 0.3s, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card:hover .open,
+.card:focus-within .open {
+  opacity: 1;
+  transform: none;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  padding: 1.35rem 1.5rem 1.4rem;
+}
+
+.number {
+  color: var(--tint);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.category {
+  color: var(--subtle);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chips > li {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--line);
+}
+
+/* The case-study link covers the whole card; other links sit above it. */
+.cover {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--fg);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.cover::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  content: "";
+}
+
+.cover:focus-visible {
+  outline: none;
+}
+
+.card:has(.cover:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.coverArrow {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tint) 18%, transparent);
+  color: var(--tint);
+  transition: transform 0.3s, background-color 0.3s, color 0.3s;
+}
+
+.card:hover .coverArrow {
+  background: var(--tint);
+  color: #fff;
+  transform: translateX(0.2rem);
+}
+
+.extLink {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.extLink:hover {
+  color: var(--accent);
+}
+
+.status {
+  position: relative;
+  z-index: 2;
+}
+
+/* Wide cards (the spotlight rows) lay out side by side. */
+@container (min-width: 50rem) {
+  .inner {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .media {
+    display: flex;
+    align-items: flex-end;
+    margin: 0.5rem 0 0.5rem 0.5rem;
+    padding: 2.5rem 2.5rem 0;
+  }
+
+  .media .window {
+    width: 100%;
+  }
+
+  .body {
+    justify-content: center;
+    padding: 2.25rem 2.5rem;
+  }
+
+  .title {
+    font-size: 2.25rem;
+  }
+
+  .summary {
+    -webkit-line-clamp: 4;
+  }
+
+  .footer {
+    margin-top: 1.75rem;
+  }
+}
+
+/* ---------- Empty state ---------- */
+
+.empty {
+  display: grid;
+  place-items: center;
+  gap: 0.75rem;
+  padding: 4rem 1.5rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 1.75rem;
+  text-align: center;
+}
+
+@keyframes ping {
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse::after {
+    animation: none;
+  }
+
+  .window,
+  .shot img,
+  .open,
+  .coverArrow {
+    transition: none;
+  }
+}
