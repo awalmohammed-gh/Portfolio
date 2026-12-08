@@ -1,6 +1,7 @@
 import { LuLayoutGrid, LuLayers3, LuShoppingCart } from "react-icons/lu";
 import Container from "@/components/ui/Container";
-import SectionHeading from "@/components/ui/SectionHeading";
+import HomeSectionHeader from "./HomeSectionHeader";
+import styles from "./home.module.css";
 
 const solutions = [
   {
@@ -22,25 +23,26 @@ const solutions = [
 
 export default function Solutions() {
   return (
-    <section aria-labelledby="solutions" className="pt-12 pb-4 sm:pt-16">
+    <section aria-labelledby="solutions" className="border-t border-line py-16 sm:py-24">
       <Container>
-        <SectionHeading
-          compact
+        <HomeSectionHeader
           id="solutions"
+          index="02"
+          label="Solutions"
           title="Solutions I build"
           description="Practical, business-focused software solutions that help you work smarter, serve customers better, and grow with confidence."
         />
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {solutions.map(({ title, description, icon: Icon }) => (
-            <article
-              key={title}
-              className="rounded-2xl border border-line bg-linear-to-br from-surface to-accent-soft/50 p-5 shadow-card"
-            >
-              <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent">
+        <div className={`${styles.solutions} reveal mt-12`}>
+          {solutions.map(({ title, description, icon: Icon }, index) => (
+            <article key={title} className={styles.solution}>
+              <span aria-hidden="true" className={styles.solutionNumber}>
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className={styles.solutionIcon}>
                 <Icon aria-hidden="true" className="size-5" />
               </span>
-              <h3 className="mt-2 text-xl leading-tight font-semibold tracking-tight">{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{description}</p>
+              <h3 className="mt-8 text-xl leading-tight font-bold tracking-[-0.03em] text-fg sm:text-2xl">{title}</h3>
+              <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-muted sm:text-base">{description}</p>
             </article>
           ))}
         </div>

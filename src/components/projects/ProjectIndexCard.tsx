@@ -14,7 +14,17 @@ const visibleTech = 4;
  * the project's number, category, title and links. The case-study link covers
  * the whole card. On wide rows the card lays itself out side by side.
  */
-export default function ProjectIndexCard({ project, number }: { project: Project; number: number }) {
+export default function ProjectIndexCard({
+  project,
+  number,
+  headingLevel = "h2",
+}: {
+  project: Project;
+  number: number;
+  /** h2 on the Projects page; h3 where the cards sit under a section heading. */
+  headingLevel?: "h2" | "h3";
+}) {
+  const Heading = headingLevel;
   const { slug, title, category, summary, technologies, status, tint, coverImage, liveUrl, githubUrl } = project;
   const extraTech = technologies.length - visibleTech;
 
@@ -64,9 +74,9 @@ export default function ProjectIndexCard({ project, number }: { project: Project
             </span>
           </div>
 
-          <h2 className={`${styles.title} mt-4 text-2xl leading-[1.1] font-bold tracking-[-0.035em] text-balance text-fg wrap-anywhere sm:text-[1.75rem]`}>
+          <Heading className={`${styles.title} mt-4 text-2xl leading-[1.1] font-bold tracking-[-0.035em] text-balance text-fg wrap-anywhere sm:text-[1.75rem]`}>
             {title}
-          </h2>
+          </Heading>
           {summary && <p className={`${styles.summary} mt-3 text-sm leading-relaxed text-muted sm:text-[0.95rem]`}>{summary}</p>}
 
           {technologies.length > 0 && (

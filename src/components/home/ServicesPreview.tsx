@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { LuArrowUpRight } from "react-icons/lu";
+import { LuArrowRight, LuArrowUpRight } from "react-icons/lu";
+import ButtonLink from "@/components/ui/ButtonLink";
 import Container from "@/components/ui/Container";
 import Icon from "@/components/ui/Icon";
-import SectionHeading from "@/components/ui/SectionHeading";
 import { getContent, getServices } from "@/lib/data/public";
+import HomeSectionHeader from "./HomeSectionHeader";
+import styles from "./home.module.css";
 
 export default async function ServicesPreview() {
   const [services, home] = await Promise.all([getServices(), getContent("home")]);
@@ -11,28 +13,41 @@ export default async function ServicesPreview() {
   if (services.length === 0) return null;
 
   return (
-    <section aria-labelledby="services-preview" className="pt-8 pb-3 sm:pt-12">
+    <section aria-labelledby="services-preview" className="border-t border-line py-16 sm:py-24">
       <Container>
-        <SectionHeading compact id="services-preview" title={copy.title} description={copy.description} />
+        <HomeSectionHeader
+          id="services-preview"
+          index="03"
+          label={copy.eyebrow || "Services"}
+          title={copy.title || "How I can help"}
+          description={copy.description}
+          action={
+            <ButtonLink href="/services" variant="secondary">
+              {copy.buttonLabel || "Explore services"}
+              <LuArrowRight aria-hidden="true" className="size-4 transition group-hover/button:translate-x-0.5" />
+            </ButtonLink>
+          }
+        />
 
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map(({ id, title, description, icon }) => (
-            <li key={id} className="reveal">
-              <Link
-                href="/services"
-                className="group flex h-full flex-col rounded-2xl border border-line bg-surface/85 p-4 shadow-card transition hover:-translate-y-1 hover:border-line-strong"
-              >
-                <span className="flex items-center justify-between">
-                  <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent transition group-hover:bg-accent group-hover:text-accent-fg">
-                    <Icon name={icon} aria-hidden="true" className="size-5" />
-                  </span>
-                  <LuArrowUpRight
-                    aria-hidden="true"
-                    className="size-4 text-subtle transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg"
-                  />
+        <ul className={`${styles.services} mt-12`}>
+          {services.map(({ id, title, description, icon }, index) => (
+            <li key={id} className={`${styles.service} reveal`}>
+              <Link href="/services" className={styles.serviceLink}>
+                <span aria-hidden="true" className={styles.serviceNumber}>
+                  {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="mt-2 text-base font-semibold tracking-tight text-fg">{title}</span>
-                <span className="mt-1 text-sm leading-snug text-muted">{description}</span>
+                <span className={styles.serviceIcon}>
+                  <Icon name={icon} aria-hidden="true" className="size-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-base leading-tight font-bold tracking-[-0.02em] text-fg sm:text-lg">{title}</span>
+                  {description && (
+                    <span className={`${styles.serviceDescription} mt-1 text-sm leading-snug text-muted`}>{description}</span>
+                  )}
+                </span>
+                <span aria-hidden="true" className={styles.serviceArrow}>
+                  <LuArrowUpRight className="size-4" />
+                </span>
               </Link>
             </li>
           ))}
