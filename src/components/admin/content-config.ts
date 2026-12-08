@@ -70,7 +70,7 @@ export const contentEditors: Record<string, SectionEditor> = {
   hero: {
     label: "Homepage hero",
     page: "/",
-    description: "The banner at the top of the homepage: heading, intro, buttons, photo and core stack.",
+    description: "The homepage introduction, buttons and core stack.",
     fields: [
       { type: "text", name: "badge", label: "Badge", maxLength: 80, help: "Small pill above the heading, e.g. your job title." },
       heading("heading", "Heading"),
@@ -78,7 +78,6 @@ export const contentEditors: Record<string, SectionEditor> = {
       { type: "textarea", name: "description", label: "Description (large screens)", rows: 3, maxLength: 1000 },
       link("primaryCta", "Primary button"),
       link("secondaryCta", "Secondary button"),
-      { type: "image", name: "image", label: "Hero image", help: "Large background photo. Portrait or wide photos both work." },
       { type: "section", name: "_cards", label: "Info cards" },
       { type: "text", name: "coreStackTitle", label: "Core stack title", maxLength: 60, span: "half" },
       { type: "tags", name: "coreStack", label: "Core stack", suggestionsKey: "skillNames", help: "Pick skills by name; their icons come from Skills." },
@@ -118,15 +117,13 @@ export const contentEditors: Record<string, SectionEditor> = {
   about: {
     label: "About page",
     page: "/about",
-    description: "Biography, profile photo, quick facts, résumé link and the page header.",
+    description: "Introduction, biography, highlights and links on the About page.",
     fields: [
       seo,
-      pageHeader(),
+      pageHeader("The introduction at the top of the About page."),
       { type: "section", name: "_bio", label: "Biography" },
-      { type: "image", name: "photo", label: "Profile picture" },
-      { type: "text", name: "photoCaption", label: "Photo caption", maxLength: 60, span: "half" },
-      { type: "text", name: "eyebrow", label: "Eyebrow", maxLength: 60, span: "half" },
-      heading("title", "Heading"),
+      { type: "text", name: "eyebrow", label: "Biography disclosure label", maxLength: 60, span: "half" },
+      heading("title", "Role line", "The line under your name. The highlighted part uses the accent color."),
       { type: "list", name: "paragraphs", label: "Biography paragraphs", itemLabel: "Paragraph", rows: 4, max: 10 },
       {
         type: "repeater",

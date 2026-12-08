@@ -365,32 +365,31 @@ export const education = [
 /** Page copy that was hardcoded in components. */
 export const content = {
   hero: {
-    badge: "Full-Stack Web Developer",
-    heading: { lead: "Building Digital Experiences From", highlight: "Frontend to Backend." },
-    intro:
-      "Hello, I'm Mohammed Awal, a Full-Stack Web Developer focused on creating modern, reliable, and scalable digital products.",
+    badge: "Software Developer",
+    heading: { lead: "Turning ideas into powerful digital", highlight: "solutions." },
+    intro: "",
     description:
-      "I design and develop business systems, web applications, dashboards, e-commerce platforms, management systems, and custom software solutions that solve real operational problems.",
-    primaryCta: { label: "View Projects", href: "/projects" },
-    secondaryCta: { label: "Contact Me", href: "/contact" },
+      "I help businesses turn ideas and operational challenges into reliable software that simplifies processes, improves customer experiences, and solves real-world problems.",
+    primaryCta: { label: "Explore my work", href: "/projects" },
+    secondaryCta: { label: "Let's talk", href: "/contact" },
     image: profileImage,
-    coreStackTitle: "Core stack",
+    coreStackTitle: "Core tools",
     coreStack: ["React.js", "Next.js", "TypeScript", "Tailwind CSS", "Node.js", "Express.js", "MongoDB", "REST APIs"],
     projectsCardLabel: "Portfolio",
-    projectsCardCaption: "Full-stack projects",
+    projectsCardCaption: "Published projects in my portfolio",
   },
 
   home: {
     featuredProjects: {
       eyebrow: "Selected work",
-      title: "Full-stack projects",
-      description: "Systems that combine frontend interfaces, backend functionality, and data management.",
-      buttonLabel: "All {count} projects",
+      title: "Selected work",
+      description: "A selection of real projects I've built for businesses and individuals, focused on solving real problems and delivering measurable results.",
+      buttonLabel: "All projects",
     },
     servicesPreview: {
       eyebrow: "Services",
       title: "How I can help",
-      description: "From a single website to a complete web application with its own backend and database.",
+      description: "From a simple website to a complete web application, I provide end-to-end development services to bring your ideas to life.",
       buttonLabel: "Explore services",
     },
   },
@@ -403,14 +402,14 @@ export const content = {
     },
     header: {
       eyebrow: "About me",
-      title: { lead: "Full-Stack Web Developer building", highlight: "systems for real business needs." },
+      title: { lead: "I’m Mohammed Awal.", highlight: "" },
       description:
-        "I create modern, reliable, and scalable digital products that are responsive, secure, maintainable, and designed around real business requirements.",
+        "I build reliable web applications that help businesses simplify processes and manage day-to-day operations.",
     },
     photo: profileImage,
     photoCaption: "At work",
-    eyebrow: "Who I am",
-    title: { lead: "I build complete software,", highlight: "from interface to database." },
+    eyebrow: "More about my background",
+    title: { lead: "Software engineer &", highlight: "full-stack developer." },
     paragraphs: [
       "I’m Mohammed Awal, a Full-Stack Web Developer focused on creating modern, reliable, and scalable digital products.",
       "I design and develop business systems, web applications, dashboards, e-commerce platforms, management systems, and custom software solutions that solve real operational problems.",
@@ -464,7 +463,7 @@ export const content = {
 
   education: {
     eyebrow: "Education",
-    title: "Education & Qualifications",
+    title: "Education",
     description: "My academic background in information technology, from senior high school to university.",
     qualificationsTitle: "Qualifications",
     qualificationsNote: "The Bachelor of Information Technology will be formally conferred upon graduation.",
@@ -484,9 +483,9 @@ export const content = {
     },
     header: {
       eyebrow: "Projects",
-      title: { lead: "Full-stack software,", highlight: "built end to end." },
+      title: { lead: "Projects", highlight: "" },
       description:
-        "{count} complete systems that bring together frontend interfaces, backend functionality, data management, and real business workflows.",
+        "{count} full-stack projects spanning storefronts, dashboards, and business systems.",
     },
     cta: {
       title: "Want something similar built?",
@@ -502,14 +501,14 @@ export const content = {
     },
     header: {
       eyebrow: "Services",
-      title: { lead: "Frontend interfaces", highlight: "and the backend behind them." },
+      title: { lead: "Services", highlight: "" },
       description:
-        "I build both what your users see and the systems that power it, from business websites to SaaS products, so everything works as one complete product.",
+        "I build websites, web applications, and the systems that help businesses run them.",
     },
     process: {
       eyebrow: "How we’ll work",
-      title: "A practical approach",
-      description: "First understand, then build. Each project moves through three simple stages.",
+      title: "How we’ll work",
+      description: "",
       steps: [
         {
           title: "Understand the problem",

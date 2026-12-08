@@ -1,17 +1,14 @@
 .shell {
   position: relative;
   isolation: isolate;
-  background-color: var(--bg);
-}
-
-/* One continuous page backdrop starts above the navigation, rather than
-   restarting below it. The existing theme tokens supply both color modes. */
-.backdrop {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: -1;
-  height: clamp(32rem, 80svh, 42rem);
-  pointer-events: none;
+  background-color: color-mix(in srgb, var(--surface) 44%, var(--bg));
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 32%, transparent) 0.65px,
+    transparent 1.25px
+  );
+  background-position: -11px 0;
+  background-size: 22px 22px;
 }
 
 /* These components also render outside the public shell (project previews

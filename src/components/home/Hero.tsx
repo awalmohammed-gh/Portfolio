@@ -1,166 +1,123 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LuArrowRight, LuArrowUpRight } from "react-icons/lu";
+import { LuArrowRight, LuFolder, LuGraduationCap, LuLayers3 } from "react-icons/lu";
 import ButtonLink from "@/components/ui/ButtonLink";
-import Icon from "@/components/ui/Icon";
-import SkillIcon from "@/components/ui/SkillIcon";
 import { getContent, getEducation, getPublishedProjects, getSkillGroups } from "@/lib/data/public";
 import styles from "./Hero.module.css";
 
+// Trace the browser, server, code, and database connections in the artwork's view box.
+const connectionPaths = [
+  "M 272 328 V 369 Q 271 385 290 397 L 382 448",
+  "M 935 338 L 932 373 Q 930 386 911 397 L 815 453",
+  "M 302 731 Q 328 735 356 719 L 492 640",
+  "M 803 729 L 710 673 Q 699 667 698 645",
+];
+
 export default async function Hero() {
-  const [hero, projects, skillGroups, education] = await Promise.all([
+  const [hero, projects, education, skillGroups] = await Promise.all([
     getContent("hero"),
     getPublishedProjects(),
-    getSkillGroups(),
     getEducation(),
+    getSkillGroups(),
   ]);
-
-  const allSkills = skillGroups.flatMap((group) => group.skills);
-  const heroStack = hero.coreStack
-    .map((name) => allSkills.find((skill) => skill.name === name))
-    .filter((skill) => skill !== undefined);
-  const latestEducation = education[0];
+  const qualification = education[0];
+  const visibleSkills = new Set(skillGroups.flatMap(({ skills }) => skills.map(({ name }) => name)));
+  const coreTools = hero.coreStack.filter((name) => visibleSkills.has(name)).slice(0, 4);
 
   return (
     <section aria-labelledby="hero-heading" className={styles.hero}>
-      <div className={`${styles.banner} ${!hero.image ? styles.withoutImage : ""}`}>
-          {hero.image && (
-            <div className={styles.visual} data-hero-layer="image">
-              <Image
-                src={hero.image.url}
-                alt={hero.image.alt ?? ""}
-                fill
-                preload
-                sizes="(min-width: 1328px) 1280px, (min-width: 768px) calc(100vw - 3rem), calc(100vw - 1.5rem)"
-                style={{ objectFit: "cover", objectPosition: "64% 58%" }}
-              />
-            </div>
+      <div className={styles.heroGrid}>
+        <div className={styles.copy}>
+          {hero.badge && (
+            <p className={styles.badge}>
+              {hero.badge}
+            </p>
           )}
-          {hero.image && <div className={styles.photoShade} data-hero-layer="overlay" aria-hidden="true" />}
-        <div className={styles.heroGrid} data-hero-layer="content">
-          <div className={styles.copy}>
-            {hero.badge && (
-              <p className={styles.badge}>
-                <span className={styles.badgeDot} aria-hidden="true" />
-                {hero.badge}
-              </p>
-            )}
 
-            <h1 id="hero-heading" className={styles.heading}>
-              {hero.heading.lead}{" "}
-              <span className={styles.highlight}>{hero.heading.highlight}</span>
-            </h1>
+          <h1 id="hero-heading" className={styles.heading}>
+            {hero.heading.lead}{" "}
+            <span className={styles.highlight}>{hero.heading.highlight}</span>
+          </h1>
 
-            {hero.intro && (
-              <p className={styles.intro}>{hero.intro}</p>
-            )}
-            {hero.description && (
-              <p className={styles.description}>{hero.description}</p>
-            )}
+          {hero.intro && (
+            <p className={styles.intro}>{hero.intro}</p>
+          )}
+          {hero.description && (
+            <p className={styles.description}>{hero.description}</p>
+          )}
 
-            <div className={styles.actions}>
-              {hero.primaryCta.label && hero.primaryCta.href && (
-                <ButtonLink href={hero.primaryCta.href}>
-                  {hero.primaryCta.label}
-                  <LuArrowUpRight aria-hidden="true" className="size-4 transition group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5" />
-                </ButtonLink>
-              )}
-              {hero.secondaryCta.label && hero.secondaryCta.href && (
-                <ButtonLink href={hero.secondaryCta.href} variant="secondary" className={styles.secondaryCta}>
-                  {hero.secondaryCta.label}
-                  <LuArrowRight aria-hidden="true" className="size-4 transition group-hover/button:translate-x-0.5" />
-                </ButtonLink>
-              )}
-            </div>
+          <div className={styles.actions}>
+            {hero.primaryCta.label && hero.primaryCta.href && (
+              <ButtonLink href={hero.primaryCta.href}>
+                {hero.primaryCta.label}
+                <LuArrowRight aria-hidden="true" className="size-4 transition group-hover/button:translate-x-0.5" />
+              </ButtonLink>
+            )}
+            {hero.secondaryCta.label && hero.secondaryCta.href && (
+              <ButtonLink href={hero.secondaryCta.href} variant="secondary" className={styles.secondaryCta}>
+                {hero.secondaryCta.label}
+              </ButtonLink>
+            )}
           </div>
-
         </div>
 
-        {/* Desktop inline details inside banner */}
-        <div className={`${styles.details} hidden md:grid ${!latestEducation ? styles.withoutEducation : ""} ${heroStack.length === 0 ? styles.withoutStack : ""}`} data-hero-layer="content">
-          {heroStack.length > 0 && (
-            <div className={styles.stack}>
-              {hero.coreStackTitle && <h2 className="text-[0.65rem] font-semibold tracking-[0.14em] text-subtle uppercase">{hero.coreStackTitle}</h2>}
-              <ul className="mt-3 flex flex-wrap gap-2" aria-label="Core technologies">
-                {heroStack.map((skill) => (
-                  <li key={skill.id} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-fg">
-                    <SkillIcon skill={skill} className="size-3.5 shrink-0 text-accent" />
-                    {skill.name}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+        <div className={styles.illustration} data-hero-illustration aria-hidden="true">
+          <Image
+            src="/images/hero-software-illustration.webp"
+            alt=""
+            width={1200}
+            height={900}
+            sizes="(min-width: 1280px) 650px, (min-width: 832px) 51vw, 92vw"
+            preload
+            className="h-auto w-full"
+          />
+          <svg
+            className={styles.connectionEffect}
+            viewBox="0 0 1200 900"
+            aria-hidden="true"
+            focusable="false"
+          >
+            {connectionPaths.map((path) => (
+              <path key={path} className={styles.connectionPulse} d={path} pathLength={100} />
+            ))}
+            <ellipse className={styles.coreGlow} cx="598" cy="490" rx="105" ry="78" />
+          </svg>
+        </div>
+      </div>
 
-          <Link href="/projects" className={`${styles.projectSummary} group`}>
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-[0.65rem] font-semibold tracking-[0.14em] text-subtle uppercase">{hero.projectsCardLabel || "Projects"}</p>
-              <LuArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-accent transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </div>
-            <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="text-4xl font-semibold tracking-tight text-fg">{String(projects.length).padStart(2, "0")}</span>
-              {hero.projectsCardCaption && <span className="text-xs leading-5 text-muted">{hero.projectsCardCaption}</span>}
-            </div>
+      <ul className={styles.details}>
+        <li>
+          <Link href="/projects" className={styles.detail}>
+            <span className={styles.detailIcon}><LuFolder aria-hidden="true" /></span>
+            <span>
+              <strong>{String(projects.length).padStart(2, "0")} projects</strong>
+              <span>{hero.projectsCardCaption || "Portfolio projects"}</span>
+            </span>
           </Link>
-
-          {latestEducation && (
-            <Link href="/about#education" className={`${styles.education} group`}>
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-accent">
-                <Icon name={latestEducation.icon} aria-hidden="true" className="size-4" />
+        </li>
+        {qualification && (
+          <li>
+            <Link href="/about#education" className={styles.detail}>
+              <span className={styles.detailIcon}><LuGraduationCap aria-hidden="true" /></span>
+              <span>
+                <strong>{qualification.qualification.title}</strong>
+                <span>{qualification.institution}</span>
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm leading-6 font-semibold text-fg">{latestEducation.qualification.title}</span>
-                <span className="mt-0.5 block text-xs leading-5 text-muted">{latestEducation.institution}</span>
-                <span className={`mt-1 block text-xs leading-5 ${latestEducation.qualification.status === "completed" ? "text-success" : "text-warning"}`}>
-                  {latestEducation.qualification.statusLabel}
-                </span>
-              </span>
-              <LuArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-subtle transition group-hover:text-accent" />
             </Link>
-          )}
-        </div>
-      </div>
-
-      {/* Mobile details below the hero banner so the hero banner fits the mobile screen height */}
-      <div className={`${styles.details} grid md:hidden mt-3 ${!latestEducation ? styles.withoutEducation : ""} ${heroStack.length === 0 ? styles.withoutStack : ""}`}>
-        {heroStack.length > 0 && (
-          <div className={styles.stack}>
-            {hero.coreStackTitle && <h2 className="text-[0.65rem] font-semibold tracking-[0.14em] text-subtle uppercase">{hero.coreStackTitle}</h2>}
-            <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Core technologies">
-              {heroStack.map((skill) => (
-                <li key={skill.id} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-fg">
-                  <SkillIcon skill={skill} className="size-3 shrink-0 text-accent" />
-                  {skill.name}
-                </li>
-              ))}
-            </ul>
-          </div>
+          </li>
         )}
-
-        <Link href="/projects" className={`${styles.projectSummary} group`}>
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-[0.65rem] font-semibold tracking-[0.14em] text-subtle uppercase">{hero.projectsCardLabel || "Projects"}</p>
-            <LuArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-accent transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </div>
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="text-3xl font-semibold tracking-tight text-fg">{String(projects.length).padStart(2, "0")}</span>
-            {hero.projectsCardCaption && <span className="text-xs leading-5 text-muted">{hero.projectsCardCaption}</span>}
-          </div>
-        </Link>
-
-        {latestEducation && (
-          <Link href="/about#education" className={`${styles.education} group`}>
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-line bg-surface text-accent">
-              <Icon name={latestEducation.icon} aria-hidden="true" className="size-4" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm leading-5 font-semibold text-fg">{latestEducation.qualification.title}</span>
-              <span className="mt-0.5 block text-xs leading-4 text-muted">{latestEducation.institution}</span>
-            </span>
-            <LuArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-subtle transition group-hover:text-accent" />
-          </Link>
+        {coreTools.length > 0 && (
+          <li>
+            <div className={styles.detail}>
+              <span className={styles.detailIcon}><LuLayers3 aria-hidden="true" /></span>
+              <span>
+                <strong>{hero.coreStackTitle || "Core tools"}</strong>
+                <span>{coreTools.join(", ")}</span>
+              </span>
+            </div>
+          </li>
         )}
-      </div>
+      </ul>
     </section>
   );
 }

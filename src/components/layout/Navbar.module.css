@@ -1,52 +1,50 @@
-/* Mobile: sticky full-width non-floating header with safe-area padding */
+/*
+ * Sticky full-width header, identical on every page.
+ * It always has a background, tinted from the page's own color so it reads as
+ * part of the page rather than a separate strip. Once the page scrolls it gets
+ * a little more opaque, with a soft hairline and shadow to separate it from content.
+ */
 .header {
   position: sticky;
   top: 0;
   width: 100%;
-  margin: 0;
-  border-radius: 0;
-  border-width: 0 0 1px 0;
-  border-style: solid;
-  border-color: var(--line);
+  border-bottom: 1px solid transparent;
   padding-top: env(safe-area-inset-top);
-  background-color: var(--surface);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  background-color: var(--bg);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.scrolled {
+  border-bottom-color: color-mix(in srgb, var(--line) 55%, transparent);
+  box-shadow: 0 12px 32px -28px rgb(12 12 20 / 0.45);
 }
 
 @supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
   .header {
-    background-color: color-mix(in srgb, var(--surface) 90%, transparent);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background-color: color-mix(in srgb, var(--bg) 72%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .scrolled {
+    background-color: color-mix(in srgb, var(--bg) 84%, transparent);
   }
 }
 
-/* Desktop: centered floating capsule navigation */
+/* Desktop: centered link group between the logo and the actions. */
 @media (min-width: 48rem) {
-  .header {
-    top: calc(1rem + env(safe-area-inset-top));
-    width: calc(100% - 3rem);
-    max-width: 80rem;
-    margin: calc(1rem + env(safe-area-inset-top)) auto 1rem;
-    border-radius: 1.5rem;
-    border-width: 1px;
-    padding-top: 0;
-    box-shadow: 0 1px 2px rgb(12 12 20 / 0.04), 0 8px 24px -12px rgb(12 12 20 / 0.12);
-  }
-
   .nav {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    min-height: 4.75rem;
     gap: 0.75rem;
-    padding: 0.65rem 1.25rem;
   }
 }
 
 @media (min-width: 64rem) {
   .nav {
-    min-height: 5rem;
     gap: 1.5rem;
-    padding-inline: 1.5rem;
   }
 }

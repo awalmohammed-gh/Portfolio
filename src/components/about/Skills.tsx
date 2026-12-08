@@ -1,7 +1,6 @@
 import Container from "@/components/ui/Container";
 import Icon from "@/components/ui/Icon";
 import SectionHeading from "@/components/ui/SectionHeading";
-import SkillIcon from "@/components/ui/SkillIcon";
 import { getContent, getSkillGroups } from "@/lib/data/public";
 
 export default async function Skills() {
@@ -10,32 +9,26 @@ export default async function Skills() {
   if (groups.length === 0) return null;
 
   return (
-    <section aria-labelledby="skills" className="py-16 sm:py-24">
+    <section aria-labelledby="skills" className="pt-9 sm:pt-12">
       <Container>
-        <SectionHeading id="skills" eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
+        <SectionHeading id="skills" compact title={copy.title || "Technologies I work with"} />
 
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
-          {groups.map(({ id, title, description, icon, skills }) => (
+        <div className="mt-5 grid gap-3 md:grid-cols-2">
+          {groups.map(({ id, title, icon, skills }) => (
             <article
               key={id}
-              className="reveal rounded-3xl border border-line bg-surface p-6 shadow-card transition hover:border-line-strong sm:p-8"
+              className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5"
             >
-              <div className="flex items-start gap-4">
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent">
-                  <Icon name={icon} aria-hidden="true" className="size-5" />
-                </span>
-                <div>
-                  <h3 className="text-lg font-semibold tracking-tight text-fg">{title}</h3>
-                  <p className="mt-1 text-[0.95rem] leading-7 text-muted">{description}</p>
-                </div>
+              <div className="flex items-center gap-3">
+                <Icon name={icon} aria-hidden="true" className="size-6 shrink-0 text-accent" />
+                <h3 className="text-lg leading-tight font-bold tracking-tight text-fg sm:text-xl">{title}</h3>
               </div>
-              <ul className="mt-6 flex flex-wrap gap-2">
+              <ul className="mt-4 flex flex-wrap gap-2">
                 {skills.map((skill) => (
                   <li
                     key={skill.id}
-                    className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-[0.95rem] text-fg"
+                    className="rounded-lg bg-accent-soft px-2.5 py-1 text-sm leading-snug text-fg [overflow-wrap:anywhere]"
                   >
-                    <SkillIcon skill={skill} className="size-4 text-accent" />
                     {skill.name}
                   </li>
                 ))}

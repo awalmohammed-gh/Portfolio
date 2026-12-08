@@ -114,7 +114,6 @@
 
 @theme {
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-marquee: marquee 45s linear infinite;
 
   @keyframes fade-up {
     from {
@@ -124,12 +123,6 @@
     to {
       opacity: 1;
       transform: none;
-    }
-  }
-
-  @keyframes marquee {
-    to {
-      transform: translateX(-50%);
     }
   }
 }
@@ -202,33 +195,46 @@ body {
     transform: scale(1.4);
     transform-origin: 64% 54%;
   }
-
-  /* Edge-faded horizontal marquee. */
-  .marquee {
-    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  }
-  .marquee:hover .marquee-track {
-    animation-play-state: paused;
-  }
 }
 
-/* Theme toggle: show the icon for the theme you would switch to. */
+/* Theme toggle: show the icon for the theme you would switch to.
+   Both icons share one grid cell; the outgoing one spins away as the other spins in. */
+.theme-sun,
+.theme-moon {
+  grid-area: 1 / 1;
+  transition:
+    transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s ease;
+}
 .theme-sun {
-  display: none;
+  opacity: 0;
+  transform: rotate(-120deg) scale(0.3);
 }
 :root[data-theme="dark"] .theme-sun {
-  display: block;
+  opacity: 1;
+  transform: none;
 }
 :root[data-theme="dark"] .theme-moon {
-  display: none;
+  opacity: 0;
+  transform: rotate(120deg) scale(0.3);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .theme-sun {
-    display: block;
+    opacity: 1;
+    transform: none;
   }
   :root:not([data-theme]) .theme-moon {
-    display: none;
+    opacity: 0;
+    transform: rotate(120deg) scale(0.3);
   }
+}
+
+/* Theme switch reveal: the new theme expands in a circle from the toggle (see ThemeToggle).
+   Scoped to the switch so other view transitions keep their default cross-fade. */
+:root.theme-transition::view-transition-old(root),
+:root.theme-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* Theme-adaptive logo switching */
@@ -261,6 +267,14 @@ body {
       animation-timeline: view();
       animation-range: entry 0% entry 28%;
     }
+
+    /* Cards in a row reveal one after another instead of all at once. */
+    .reveal-stagger > .reveal:nth-child(3n + 2) {
+      animation-range: entry 8% entry 36%;
+    }
+    .reveal-stagger > .reveal:nth-child(3n + 3) {
+      animation-range: entry 16% entry 44%;
+    }
   }
 }
 
@@ -275,13 +289,5 @@ body {
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-  .marquee-track {
-    flex-wrap: wrap;
-    justify-content: center;
-    width: auto;
-  }
-  .marquee-duplicate {
-    display: none;
   }
 }

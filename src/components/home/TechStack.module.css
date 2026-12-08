@@ -1,0 +1,213 @@
+.heading {
+  color: var(--subtle);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.stage {
+  --cycle: 4.5s;
+  max-width: 68rem;
+  margin: 1.2rem auto 0;
+}
+
+.board {
+  --trace: color-mix(in srgb, var(--accent) 32%, var(--line));
+  position: relative;
+  padding: 1.15rem clamp(0.75rem, 3vw, 2.5rem) 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
+  background:
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--accent) 8%, transparent), transparent 72%),
+    radial-gradient(var(--trace) 0.65px, transparent 0.85px) center / 18px 18px,
+    color-mix(in srgb, var(--surface) 72%, var(--bg));
+}
+
+.board::before,
+.board::after {
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--trace);
+  pointer-events: none;
+  content: "";
+}
+
+.board::before {
+  inset: 0.55rem auto auto 0.55rem;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 0.65rem;
+}
+
+.board::after {
+  inset: auto 0.55rem 0.55rem auto;
+  border-top: 0;
+  border-left: 0;
+  border-bottom-right-radius: 0.65rem;
+}
+
+.rail {
+  position: relative;
+  width: min(85%, 34rem);
+  height: 10px;
+  margin: 0 auto 1.05rem;
+  background:
+    radial-gradient(circle, var(--accent) 1.5px, transparent 2.5px) left center / 9px 9px no-repeat,
+    radial-gradient(circle, var(--accent) 1.5px, transparent 2.5px) right center / 9px 9px no-repeat,
+    linear-gradient(90deg, var(--trace), var(--accent), var(--trace)) center / calc(100% - 9px) 1px no-repeat;
+}
+
+.rail::after {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 17%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--accent) 58%, var(--accent-2) 93%, var(--fg));
+  box-shadow: 6px 0 15px var(--accent);
+  opacity: 0;
+  content: "";
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.4rem 0.95rem 0.4rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chip::after {
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--accent);
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 15px -6px var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  content: "";
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  width: 1.9rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft), 0 8px 18px -12px var(--accent);
+  }
+
+  .chip:hover .icon {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+}
+
+.motionButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  margin-inline-start: auto;
+  padding-inline: 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.motionButton:hover {
+  color: var(--accent);
+}
+
+.motionButton svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.stage[data-animating="true"] .rail::after {
+  animation: traceSignal var(--cycle) linear infinite;
+}
+
+.stage[data-animating="true"] .chip::after {
+  animation: badgeSignal var(--cycle) ease-out var(--signal-delay) infinite;
+}
+
+.stage[data-animating="true"] .icon {
+  animation: iconSignal var(--cycle) ease-out var(--signal-delay) infinite;
+}
+
+@media (hover: hover) {
+  .stage[data-animating="true"] .chip:hover::after,
+  .stage[data-animating="true"] .chip:hover .icon {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .icon {
+    transition: none;
+  }
+
+  /* A visitor can explicitly start this effect while keeping reduced motion elsewhere. */
+  .stage[data-animating="true"] .rail::after,
+  .stage[data-animating="true"] .chip::after,
+  .stage[data-animating="true"] .icon {
+    animation-duration: var(--cycle) !important;
+    animation-delay: var(--signal-delay, 0s) !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+@keyframes traceSignal {
+  0% { transform: translateX(0); opacity: 0; }
+  8%, 65% { opacity: 1; }
+  75%, 100% { transform: translateX(488%); opacity: 0; }
+}
+
+@keyframes badgeSignal {
+  0%, 24%, 100% { opacity: 0; }
+  7%, 13% { opacity: 1; }
+}
+
+@keyframes iconSignal {
+  0%, 24%, 100% { background: var(--accent-soft); color: var(--accent); }
+  7%, 13% { background: var(--accent); color: var(--accent-fg); }
+}

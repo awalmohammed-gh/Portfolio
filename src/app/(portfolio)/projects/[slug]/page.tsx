@@ -12,6 +12,13 @@ import { pageMetadata } from "@/lib/metadata";
  */
 export const ensureStatic = "navigation";
 
+/*
+ * Waiting for that complete page is the intent, so navigation into a project is
+ * allowed to block on `params`. This only silences Instant Navigation validation;
+ * ensureStatic still enforces fully static output (see the ensureStatic docs).
+ */
+export const instant = false;
+
 export async function generateStaticParams() {
   const projects = await getPublishedProjects();
   // Cache Components needs at least one param to validate the route at build time.
