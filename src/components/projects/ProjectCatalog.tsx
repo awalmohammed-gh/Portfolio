@@ -1,16 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { LuSearch } from "react-icons/lu";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { LuSearch, LuSearchX } from "react-icons/lu";
 import type { ProjectStatus } from "@/types/project";
-
-const filters = [
-  { value: "all", label: "All projects" },
-  { value: "demo", label: "Live demos" },
-  { value: "completed", label: "Completed" },
-] as const;
-
-type Filter = (typeof filters)[number]["value"];
+import styles from "./projects.module.css";
 
 type CatalogItem = {
   id: string;
@@ -20,74 +13,137 @@ type CatalogItem = {
   card: ReactNode;
 };
 
+const filters = [
+  { value: "all", label: "All", test: () => true },
+  { value: "demo", label: "Live demos", test: (item: CatalogItem) => item.hasDemo },
+  { value: "completed", label: "Completed", test: (item: CatalogItem) => item.status === "Completed" },
+] as const;
+
+type Filter = (typeof filters)[number]["value"];
+
 function normalizeSearch(text: string) {
   return text.toLowerCase().normalize("NFKD").replace(/[\p{M}\p{Pd}]/gu, "").trim();
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * Spotlight rhythm: the first card spans the row, then pairs; if the pairs
+ * would leave one card alone, the last card spans the row too.
+ */
+function isWide(index: number, total: number) {
+  return index === 0 || (index === total - 1 && (total - 1) % 2 === 1);
 }
 
 export default function ProjectCatalog({ items }: { items: CatalogItem[] }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
-  const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
-  const visibleItems = items.filter((item) => {
-    if (filter === "demo" && !item.hasDemo) return false;
-    if (filter === "completed" && item.status !== "Completed") return false;
-    const searchText = normalizeSearch(item.searchText);
-    return terms.every((term) => searchText.includes(term));
-  });
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // "/" jumps to the search box, as on many developer sites.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   if (items.length === 0) {
-    return <p className="rounded-2xl border border-line bg-surface p-6 text-muted">No published projects yet.</p>;
+    return (
+      <div className={styles.empty}>
+        <p className="font-semibold text-fg">No published projects yet.</p>
+      </div>
+    );
+  }
+
+  const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
+  const matchesQuery = (item: CatalogItem) => {
+    const text = normalizeSearch(item.searchText);
+    return terms.every((term) => text.includes(term));
+  };
+  const activeTest = filters.find(({ value }) => value === filter)?.test ?? (() => true);
+  const visibleItems = items.filter((item) => activeTest(item) && matchesQuery(item));
+
+  function reset() {
+    setQuery("");
+    setFilter("all");
+    searchRef.current?.focus();
   }
 
   return (
     <section aria-labelledby="projects-heading">
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
-          {filters.map(({ value, label }) => {
-            const active = value === filter;
-            return (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFilter(value)}
-                className={`min-h-10 cursor-pointer rounded-full border px-3.5 py-2 text-sm font-semibold transition sm:px-4 ${active
-                  ? "border-accent bg-accent text-accent-fg"
-                  : "border-line bg-surface/60 text-fg hover:border-line-strong"}`}
-              >
-                {label}
-              </button>
-            );
-          })}
+      <div className={styles.toolbar}>
+        <div role="group" aria-label="Filter projects" className={styles.segments}>
+          {filters.map(({ value, label, test }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={value === filter}
+              onClick={() => setFilter(value)}
+              className={styles.segment}
+            >
+              {label}
+              <span className={styles.segmentCount} aria-hidden="true">
+                {pad(items.filter((item) => test(item) && matchesQuery(item)).length)}
+              </span>
+            </button>
+          ))}
         </div>
 
-        <label className="relative block w-full sm:max-w-xs">
+        <label className={styles.search}>
           <span className="sr-only">Search projects</span>
           <LuSearch aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
           <input
+            ref={searchRef}
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search projects"
-            className="h-11 w-full rounded-xl border border-line bg-surface/75 pr-3 pl-10 text-base text-fg placeholder:text-subtle sm:text-sm"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setQuery("");
+            }}
+            placeholder="Search by name, type or tech"
+            className="text-base sm:text-sm"
           />
+          {!query && (
+            <kbd className={styles.kbd} aria-hidden="true">
+              /
+            </kbd>
+          )}
         </label>
       </div>
 
-      <p role="status" className="sr-only">
-        {visibleItems.length} {visibleItems.length === 1 ? "project" : "projects"} found
+      <p role="status" className="mt-6 mb-5 flex items-center gap-3 font-mono text-xs text-subtle">
+        <span>
+          Showing <span className="text-fg">{pad(visibleItems.length)}</span> of {pad(items.length)}
+          <span className="sr-only"> projects</span>
+        </span>
+        <span aria-hidden="true" className="h-px flex-1 bg-line" />
       </p>
+
       {visibleItems.length > 0 ? (
-        <ul className="grid gap-4 md:grid-cols-2">
-          {visibleItems.map(({ id, card }) => <li key={id} className="min-w-0">{card}</li>)}
+        <ul className={styles.grid}>
+          {visibleItems.map(({ id, card }, index) => (
+            <li key={id} className={`min-w-0 ${isWide(index, visibleItems.length) ? styles.wide : ""}`}>
+              {card}
+            </li>
+          ))}
         </ul>
       ) : (
-        <div className="rounded-2xl border border-line bg-surface px-6 py-8 text-center">
-          <p className="font-semibold text-fg">No projects match your search or filter.</p>
+        <div className={styles.empty}>
+          <span className="grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent">
+            <LuSearchX aria-hidden="true" className="size-5" />
+          </span>
+          <p className="text-lg font-semibold text-fg">Nothing matches that search.</p>
+          <p className="max-w-sm text-sm text-muted">Try another word, or clear the search and filter to see every project.</p>
           <button
             type="button"
-            onClick={() => { setQuery(""); setFilter("all"); }}
-            className="mt-3 cursor-pointer rounded-sm text-sm font-semibold text-accent hover:underline"
+            onClick={reset}
+            className="mt-2 cursor-pointer rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg transition hover:border-accent hover:text-accent"
           >
             Show all projects
           </button>

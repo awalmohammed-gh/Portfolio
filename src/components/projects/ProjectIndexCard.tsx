@@ -1,48 +1,105 @@
+import Image from "next/image";
 import Link from "next/link";
 import { LuArrowRight, LuArrowUpRight } from "react-icons/lu";
+import { FaGithub } from "react-icons/fa6";
+import Icon from "@/components/ui/Icon";
 import type { Project } from "@/types/project";
 import { StatusTag } from "./ProjectMeta";
-import ProjectVisual from "./ProjectVisual";
+import styles from "./projects.module.css";
 
-export default function ProjectIndexCard({ project }: { project: Project }) {
-  const detailsHref = `/projects/${project.slug}`;
+const visibleTech = 4;
+
+/**
+ * A catalogue card: a tinted stage with the screenshot in a browser frame, then
+ * the project's number, category, title and links. The case-study link covers
+ * the whole card. On wide rows the card lays itself out side by side.
+ */
+export default function ProjectIndexCard({ project, number }: { project: Project; number: number }) {
+  const { slug, title, category, summary, technologies, status, tint, coverImage, liveUrl, githubUrl } = project;
+  const extraTech = technologies.length - visibleTech;
 
   return (
-    <article id={project.slug} className="group flex h-full min-w-0 scroll-mt-24 flex-col rounded-2xl border border-line bg-surface/85 p-2 shadow-card transition hover:border-line-strong">
-      <Link href={detailsHref} tabIndex={-1} aria-hidden="true">
-        <ProjectVisual
-          project={project}
-          compact
-          sizes="(min-width: 1320px) 610px, (min-width: 768px) 46vw, 92vw"
-        />
-      </Link>
-
-      <div className="flex flex-1 flex-col gap-2 px-2.5 pt-3 pb-2">
-        <div className="flex flex-wrap items-start justify-between gap-1.5">
-          <h2 className="min-w-0 text-lg leading-tight font-bold tracking-tight text-fg [overflow-wrap:anywhere] sm:text-xl">
-            {project.title}
-          </h2>
-          <StatusTag status={project.status} />
+    <article id={slug} data-tint={tint} className={`${styles.card} group scroll-mt-40`}>
+      <div className={styles.inner}>
+        <div className={styles.media} aria-hidden="true">
+          <span className={styles.open}>
+            <LuArrowUpRight className="size-5" />
+          </span>
+          <div className={styles.window}>
+            <div className={styles.windowBar}>
+              <span />
+              <span />
+              <span />
+              <span className={styles.address} />
+            </div>
+            <div className={styles.shot}>
+              {coverImage ? (
+                <Image
+                  src={coverImage.url}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1320px) 760px, (min-width: 768px) 50vw, 92vw"
+                  className="object-cover object-center"
+                />
+              ) : (
+                <div className={styles.placeholder}>
+                  <span className={styles.placeholderIcon}>
+                    <Icon name={project.icon} className="size-7" />
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pb-0.5 text-sm font-semibold">
-          <Link
-            href={detailsHref}
-            aria-label={`View case study for ${project.title}`}
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-sm text-accent transition hover:text-accent-hover"
-          >
-            View case study <LuArrowRight aria-hidden="true" className="size-4" />
-          </Link>
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Live demo for ${project.title} (opens in a new tab)`}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-sm text-muted transition hover:text-accent"
-            >
-              Live demo <LuArrowUpRight aria-hidden="true" className="size-3.5" />
-            </a>
+
+        <div className={styles.body}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="flex min-w-0 items-center gap-2.5">
+              <span className={styles.number}>{String(number).padStart(2, "0")}</span>
+              <span aria-hidden="true" className="h-px w-5 bg-line-strong" />
+              <span className={`${styles.category} truncate`}>{category}</span>
+            </p>
+            <span className={styles.status}>
+              <StatusTag status={status} />
+            </span>
+          </div>
+
+          <h2 className={`${styles.title} mt-4 text-2xl leading-[1.1] font-bold tracking-[-0.035em] text-balance text-fg wrap-anywhere sm:text-[1.75rem]`}>
+            {title}
+          </h2>
+          {summary && <p className={`${styles.summary} mt-3 text-sm leading-relaxed text-muted sm:text-[0.95rem]`}>{summary}</p>}
+
+          {technologies.length > 0 && (
+            <ul className={`${styles.chips} mt-5`} aria-label="Technologies used">
+              {technologies.slice(0, visibleTech).map((tech) => (
+                <li key={tech}>{tech}</li>
+              ))}
+              {extraTech > 0 && <li>+{extraTech}</li>}
+            </ul>
           )}
+
+          <div className={styles.footer}>
+            <Link href={`/projects/${slug}`} className={styles.cover}>
+              View case study
+              <span className={styles.coverArrow} aria-hidden="true">
+                <LuArrowRight className="size-3.5" />
+              </span>
+              <span className="sr-only">: {title}</span>
+            </Link>
+            {liveUrl && (
+              <a href={liveUrl} target="_blank" rel="noopener noreferrer" className={styles.extLink}>
+                Live demo
+                <LuArrowUpRight aria-hidden="true" className="size-3.5" />
+                <span className="sr-only"> for {title} (opens in a new tab)</span>
+              </a>
+            )}
+            {githubUrl && (
+              <a href={githubUrl} target="_blank" rel="noopener noreferrer" className={`${styles.extLink} ml-auto`}>
+                <FaGithub aria-hidden="true" className="size-4" />
+                <span className="sr-only">Source code for {title} on GitHub (opens in a new tab)</span>
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </article>

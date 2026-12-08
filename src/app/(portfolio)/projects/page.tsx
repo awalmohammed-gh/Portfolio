@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
 import ProjectCatalog from "@/components/projects/ProjectCatalog";
 import ProjectIndexCard from "@/components/projects/ProjectIndexCard";
+import styles from "@/components/projects/projects.module.css";
 import CallToAction from "@/components/ui/CallToAction";
 import Container from "@/components/ui/Container";
 import { getContent, getPublishedProjects } from "@/lib/data/public";
@@ -11,6 +13,8 @@ export async function generateMetadata() {
   return pageMetadata("/projects", copy.seo);
 }
 
+const pad = (n: number) => String(n).padStart(2, "0");
+
 export default async function ProjectsPage() {
   const [projects, copy] = await Promise.all([getPublishedProjects(), getContent("projects")]);
   const orderedProjects = [...projects.filter((project) => project.featured), ...projects.filter((project) => !project.featured)];
@@ -18,28 +22,65 @@ export default async function ProjectsPage() {
   const heading = title.lead || (title.highlight ? "" : "Projects");
   const showEyebrow = eyebrow && eyebrow.toLowerCase() !== heading.toLowerCase();
 
+  const stats = [
+    { value: pad(projects.length), label: "Projects" },
+    { value: pad(projects.filter((project) => project.liveUrl).length), label: "Live demos" },
+    { value: pad(new Set(projects.map((project) => project.category)).size), label: "Categories" },
+  ].filter(({ value }) => value !== "00");
+
   return (
     <>
-      <Container className="pt-9 sm:pt-12">
-        <header className="mb-6 sm:mb-7">
-          {showEyebrow && <p className="mb-2 text-xs font-bold tracking-widest text-accent uppercase">{eyebrow}</p>}
-          <h1 id="projects-heading" className="text-4xl leading-tight font-extrabold tracking-[-0.06em] text-balance text-fg sm:text-[3.5rem]">
-            {heading}{heading && title.highlight ? " " : ""}
-            {title.highlight && <span className="text-accent">{title.highlight}</span>}
-          </h1>
-          {description && (
-            <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-pretty text-muted sm:text-base">
-              {fill(description, { count: projects.length })}
+      <section className="relative isolate overflow-hidden">
+        <div aria-hidden="true" className={styles.backdrop} />
+        <Container className="grid gap-10 pt-12 pb-10 sm:pt-16 sm:pb-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16 lg:pt-20 lg:pb-14">
+          <header className="min-w-0">
+            <p className={styles.eyebrow}>
+              <span aria-hidden="true" className={styles.pulse} />
+              {showEyebrow ? eyebrow : "Selected work"}
             </p>
+            <h1
+              id="projects-heading"
+              className="mt-6 text-[clamp(3rem,8vw,6.5rem)] leading-[0.95] font-bold tracking-[-0.055em] text-balance text-fg wrap-anywhere"
+            >
+              {heading}
+              {heading && title.highlight ? " " : ""}
+              {title.highlight && <span className="text-gradient">{title.highlight}</span>}
+              {projects.length > 0 && (
+                <span className={styles.countMark} aria-label={`${projects.length} projects`}>
+                  {pad(projects.length)}
+                </span>
+              )}
+            </h1>
+            {description && (
+              <p className="mt-6 max-w-[54ch] text-base leading-relaxed text-pretty text-muted sm:text-lg">
+                {fill(description, { count: projects.length })}
+              </p>
+            )}
+          </header>
+
+          {stats.length > 0 && (
+            <dl className={`${styles.stats} lg:min-w-[26rem]`} style={{ "--cols": stats.length } as CSSProperties}>
+              {stats.map(({ value, label }) => (
+                <div key={label} className="flex min-w-0 flex-col-reverse">
+                  <dt className="mt-1 text-xs text-muted sm:text-sm">{label}</dt>
+                  <dd className="text-3xl font-bold tracking-[-0.04em] text-fg tabular-nums sm:text-4xl">{value}</dd>
+                </div>
+              ))}
+            </dl>
           )}
-        </header>
-        <ProjectCatalog items={orderedProjects.map((project) => ({
-          id: project.id,
-          status: project.status,
-          hasDemo: Boolean(project.liveUrl),
-          searchText: [project.title, project.category, project.summary, ...project.technologies].join(" "),
-          card: <ProjectIndexCard project={project} />,
-        }))} />
+        </Container>
+      </section>
+
+      <Container className="pb-4">
+        <ProjectCatalog
+          items={orderedProjects.map((project, index) => ({
+            id: project.id,
+            status: project.status,
+            hasDemo: Boolean(project.liveUrl),
+            searchText: [project.title, project.category, project.summary, ...project.technologies].join(" "),
+            card: <ProjectIndexCard project={project} number={index + 1} />,
+          }))}
+        />
       </Container>
 
       <CallToAction compact singleAction title={copy.cta.title || undefined} description="" />
