@@ -4,14 +4,7 @@ import { LuArrowRight, LuArrowUpRight, LuFolder, LuGraduationCap, LuLayers3 } fr
 import ButtonLink from "@/components/ui/ButtonLink";
 import { getContent, getEducation, getPublishedProjects, getSkillGroups } from "@/lib/data/public";
 import styles from "./Hero.module.css";
-
-// Trace the browser, server, code, and database connections in the artwork's view box.
-const connectionPaths = [
-  "M 272 328 V 369 Q 271 385 290 397 L 382 448",
-  "M 935 338 L 932 373 Q 930 386 911 397 L 815 453",
-  "M 302 731 Q 328 735 356 719 L 492 640",
-  "M 803 729 L 710 673 Q 699 667 698 645",
-];
+import HeroCircuit from "./HeroCircuit";
 
 export default async function Hero() {
   const [hero, projects, education, skillGroups] = await Promise.all([
@@ -82,17 +75,7 @@ export default async function Hero() {
             preload
             className="h-auto w-full"
           />
-          <svg
-            className={styles.connectionEffect}
-            viewBox="0 0 1200 900"
-            aria-hidden="true"
-            focusable="false"
-          >
-            {connectionPaths.map((path) => (
-              <path key={path} className={styles.connectionPulse} d={path} pathLength={100} />
-            ))}
-            <ellipse className={styles.coreGlow} cx="598" cy="490" rx="105" ry="78" />
-          </svg>
+          <HeroCircuit />
         </div>
       </div>
 

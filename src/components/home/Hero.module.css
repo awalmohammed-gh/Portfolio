@@ -116,53 +116,59 @@
   height: 100%;
 }
 
+/* Shown only when motion is welcome; the artwork stays still otherwise. */
 @media (prefers-reduced-motion: no-preference) {
   .connectionEffect {
     display: block;
   }
-
-  .connectionPulse {
-    fill: none;
-    stroke: #f4edff;
-    stroke-width: 6;
-    stroke-linecap: round;
-    stroke-dasharray: 12 115;
-    opacity: 0;
-    filter: drop-shadow(0 0 3px #712eff) drop-shadow(0 0 7px #7c42ff);
-    animation: circuitPulse 6s linear infinite;
-  }
-
-  .connectionPulse:nth-of-type(2) {
-    animation-delay: 0.14s;
-  }
-
-  .connectionPulse:nth-of-type(3) {
-    animation-delay: 0.28s;
-  }
-
-  .connectionPulse:nth-of-type(4) {
-    animation-delay: 0.42s;
-  }
-
-  .coreGlow {
-    fill: #9a57ff;
-    opacity: 0;
-    filter: blur(22px);
-    animation: coreGlow 6s ease-out infinite;
-  }
 }
 
-@keyframes circuitPulse {
-  0% { stroke-dashoffset: 12; opacity: 0; }
-  5% { opacity: 1; }
-  28% { opacity: 1; }
-  35% { stroke-dashoffset: -100; opacity: 0; }
-  100% { stroke-dashoffset: -100; opacity: 0; }
+.wireFlow {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 75%, #fff);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 3 15;
+  opacity: 0.8;
+  animation: flow 1.2s linear infinite;
 }
 
-@keyframes coreGlow {
-  0%, 28%, 60%, 100% { opacity: 0; }
-  38% { opacity: 0.3; }
+.wireLit {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px rgb(255 255 255 / 0.6));
+}
+
+.packet {
+  filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 10px currentColor);
+}
+
+.ripple {
+  fill: none;
+  stroke-width: 4;
+}
+
+.packetLabel rect {
+  fill: var(--surface);
+  stroke-width: 2;
+}
+
+.packetLabel text {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.coreGlow {
+  fill: #9a57ff;
+  filter: blur(22px);
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -36;
+  }
 }
 
 /* ---------- Stage around the illustration ---------- */
