@@ -112,17 +112,20 @@ export default function HeroCircuit() {
         const [from, to] = toCore ? [0, 1] : [1, 0];
         return (
           <g key={`packet-${index}`} opacity="0">
-            <circle r="24" fill={tones[tone]} opacity="0.25" />
-            <circle r="14" fill={tones[tone]} opacity="0.45" />
-            <circle className={styles.packet} r="8" fill="#fff" style={{ color: tones[tone] }} />
-            {label && (
-              <g className={styles.packetLabel} transform="translate(22 -58)">
-                <rect width={label.length * 12.5 + 28} height="36" rx="18" stroke={tones[tone]} />
-                <text x="14" y="24" fill={tones[tone]}>
-                  {label}
-                </text>
-              </g>
-            )}
+            {/* Scaled up on small screens so the packet and its label stay readable. */}
+            <g className={styles.packetBody}>
+              <circle r="24" fill={tones[tone]} opacity="0.25" />
+              <circle r="14" fill={tones[tone]} opacity="0.45" />
+              <circle className={styles.packet} r="8" fill="#fff" style={{ color: tones[tone] }} />
+              {label && (
+                <g className={styles.packetLabel} transform="translate(22 -58)">
+                  <rect width={label.length * 12.5 + 28} height="36" rx="18" stroke={tones[tone]} />
+                  <text x="14" y="24" fill={tones[tone]}>
+                    {label}
+                  </text>
+                </g>
+              )}
+            </g>
             <animateMotion
               dur={CYCLE}
               repeatCount="indefinite"

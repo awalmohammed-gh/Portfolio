@@ -108,7 +108,12 @@
   pointer-events: none;
 }
 
+/*
+ * --circuit-scale grows the wires and packets when the artwork is drawn small,
+ * so the animation reads at about the same size on a phone as on a desktop.
+ */
 .connectionEffect {
+  --circuit-scale: 1;
   position: absolute;
   inset: 0;
   display: none;
@@ -126,18 +131,22 @@
 .wireFlow {
   fill: none;
   stroke: color-mix(in srgb, var(--accent) 75%, #fff);
-  stroke-width: 4;
+  stroke-width: calc(4px * var(--circuit-scale));
   stroke-linecap: round;
-  stroke-dasharray: 3 15;
+  stroke-dasharray: calc(3px * var(--circuit-scale)) calc(15px * var(--circuit-scale));
   opacity: 0.8;
   animation: flow 1.2s linear infinite;
 }
 
 .wireLit {
   fill: none;
-  stroke-width: 8;
+  stroke-width: calc(8px * var(--circuit-scale));
   stroke-linecap: round;
   filter: drop-shadow(0 0 8px rgb(255 255 255 / 0.6));
+}
+
+.packetBody {
+  transform: scale(var(--circuit-scale));
 }
 
 .packet {
@@ -146,7 +155,7 @@
 
 .ripple {
   fill: none;
-  stroke-width: 4;
+  stroke-width: calc(4px * var(--circuit-scale));
 }
 
 .packetLabel rect {
@@ -167,7 +176,7 @@
 
 @keyframes flow {
   to {
-    stroke-dashoffset: -36;
+    stroke-dashoffset: calc(-36px * var(--circuit-scale));
   }
 }
 
@@ -393,9 +402,32 @@ a.detail:hover .detailArrow {
     max-width: 31rem;
     justify-self: center;
   }
+
+  .connectionEffect {
+    --circuit-scale: 1.4;
+  }
 }
 
 @media (max-width: 36rem) {
+  .connectionEffect {
+    --circuit-scale: 1.9;
+  }
+
+  /* Smaller chips, pushed to the corners, so they don't cover the wires. */
+  .chip {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.62rem;
+  }
+
+  .chipRequest {
+    bottom: 0;
+  }
+
+  .chipBuild {
+    top: 0;
+    right: 0;
+  }
+
   .detail,
   .details li:first-child .detail {
     padding-inline: 0;
